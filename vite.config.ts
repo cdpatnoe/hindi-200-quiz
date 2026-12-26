@@ -33,6 +33,7 @@ function injectPrecacheManifest(): Plugin {
           const full = path.join(dir, entry.name);
           const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
           if (entry.isDirectory()) {
+            if (entry.name === 'audio') continue;
             walk(full, rel);
           } else if (
             entry.name !== 'sw.js' &&

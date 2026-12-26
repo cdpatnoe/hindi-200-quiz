@@ -54,7 +54,23 @@ export function isRecognitionSupported(): boolean {
   return getRecognitionCtor() !== null;
 }
 
+let activeAudio: HTMLAudioElement | null = null;
+let speakTimer: number | null = null;
+
 export function stopSpeaking(): void {
+  if (speakTimer !== null) {
+    window.clearTimeout(speakTimer);
+    speakTimer = null;
+  }
+  if (activeAudio) {
+    try {
+      activeAudio.pause();
+      activeAudio.currentTime = 0;
+    } catch {
+      // Ignore
+    }
+    activeAudio = null;
+  }
   if (!isSpeechSupported()) return;
   try {
     window.speechSynthesis.cancel();
@@ -63,28 +79,138 @@ export function stopSpeaking(): void {
   }
 }
 
-export function speakHindi(text: string, rate = 0.88): boolean {
-  if (!isSpeechSupported()) return false;
-  try {
-    const synth = window.speechSynthesis;
-    synth.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = 'hi-IN';
-    utterance.rate = rate;
+function findHindiVoice(voices: SpeechSynthesisVoice[]): SpeechSynthesisVoice | null {
+  return (
+    voices.find((v) => v.lang.toLowerCase() === 'hi-in') ??
+    voices.find((v) => v.lang.toLowerCase().startsWith('hi')) ??
+    null
+  );
+}
 
-    const voices = synth.getVoices();
-    const hindiVoice =
-      voices.find((v) => v.lang.toLowerCase() === 'hi-in') ??
-      voices.find((v) => v.lang.toLowerCase().startsWith('hi'));
-    if (hindiVoice) {
-      utterance.voice = hindiVoice;
-    }
-
-    synth.speak(utterance);
-    return true;
-  } catch {
+/**
+ * Fallback Web Speech API playback with Chrome/Android safeguards:
+ * - Waits briefly for async voiceschanged if getVoices() is initially empty
+ * - Resumes paused synthesis state
+ * - Avoids same-tick cancel() + speak() drop bug
+ * - Surfaces clear error text instead of silent failure when no Hindi voice exists
+ */
+export function speakHindiTts(
+  text: string,
+  rate = 0.88,
+  onError?: (message: string) => void,
+): boolean {
+  if (!isSpeechSupported()) {
+    onError?.('Speech synthesis is not available in this browser.');
     return false;
   }
+
+  try {
+    const synth = window.speechSynthesis;
+    stopSpeaking();
+
+    const startUtterance = () => {
+      const voices = synth.getVoices();
+      const hindiVoice = findHindiVoice(voices);
+
+      if (voices.length > 0 && !hindiVoice) {
+        onError?.(
+          'No Hindi voice is installed on this device. Install Hindi under Settings → Accessibility / Text-to-speech, or use the bundled 200-word audio.',
+        );
+        return;
+      }
+
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'hi-IN';
+      utterance.rate = rate;
+      if (hindiVoice) {
+        utterance.voice = hindiVoice;
+      }
+      utterance.onerror = (event) => {
+        if (event.error === 'interrupted' || event.error === 'canceled') return;
+        onError?.('Audio playback failed on this device. Check volume or Hindi TTS voice settings.');
+      };
+
+      if (synth.paused) {
+        synth.resume();
+      }
+      synth.speak(utterance);
+    };
+
+    // If voices aren't loaded yet (common on first tap in Chrome), wait briefly for voiceschanged.
+    if (synth.getVoices().length === 0) {
+      let started = false;
+      const runOnce = () => {
+        if (started) return;
+        started = true;
+        synth.removeEventListener('voiceschanged', runOnce);
+        startUtterance();
+      };
+      synth.addEventListener('voiceschanged', runOnce);
+      speakTimer = window.setTimeout(runOnce, 250);
+    } else {
+      // Short delay avoids Chromium dropping speak() right after cancel().
+      speakTimer = window.setTimeout(startUtterance, 40);
+    }
+    return true;
+  } catch {
+    onError?.('Unable to start Hindi speech playback.');
+    return false;
+  }
+}
+
+export function playAudioFile(
+  url: string,
+  rate = 1,
+  fallbackText?: string,
+  onError?: (message: string) => void,
+): void {
+  stopSpeaking();
+
+  const audio = new Audio(url);
+  audio.preload = 'auto';
+  audio.playbackRate = rate;
+  // Keep natural pitch when slowing down for shadowing
+  if ('preservesPitch' in audio) {
+    audio.preservesPitch = true;
+  }
+
+  activeAudio = audio;
+
+  audio.onerror = () => {
+    if (activeAudio !== audio) return;
+    activeAudio = null;
+    if (fallbackText) {
+      speakHindiTts(fallbackText, Math.min(1, rate * 0.88), onError);
+    } else {
+      onError?.('Could not play Hindi audio clip.');
+    }
+  };
+
+  audio.onended = () => {
+    if (activeAudio === audio) {
+      activeAudio = null;
+    }
+  };
+
+  const playPromise = audio.play();
+  if (playPromise && typeof playPromise.catch === 'function') {
+    playPromise.catch(() => {
+      if (activeAudio !== audio) return;
+      activeAudio = null;
+      if (fallbackText) {
+        speakHindiTts(fallbackText, Math.min(1, rate * 0.88), onError);
+      } else {
+        onError?.('Audio playback was blocked. Tap the button again or check device mute switch.');
+      }
+    });
+  }
+}
+
+/**
+ * Legacy helper kept for tests/fallback calls.
+ */
+export function speakHindi(text: string, rate = 0.88): boolean {
+  return speakHindiTts(text, rate);
 }
 
 export interface SpokenComparison {

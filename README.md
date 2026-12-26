@@ -12,7 +12,8 @@ Built with **Vite**, **TypeScript**, **Tailwind CSS v4**, and **Alpine.js**.
   - **Typing & Devanagari Script Test:** Type English meanings (accepts slash-separated synonyms & optional `"to "` on verbs), romanized transliteration (accents optional), or **Devanagari script** (with nukta hints and an optional syllable/akshara tile builder).
   - **Word Bank:** Searchable, filterable reference of all 200 words with mastery badges and expandable example sentences.
 - **Speaking & Listening Practice**
-  - Normal and **Slow** Hindi playback via Web Speech API (`hi-IN`).
+  - **Bundled natural Hindi audio (`hi-IN-SwaraNeural`):** 400 offline-ready MP3 clips (all 200 words + all 200 example sentences, `6.4 MB` total) with normal and **Slow** (`0.68×`, pitch-preserved) playback, cached persistently as you play or all at once from **Settings**.
+  - **Hardened Web Speech API fallback:** Used automatically for custom imported JSON word lists, with `voiceschanged` wait, Chromium `cancel()`/`speak()` safeguards, and clear inline diagnostics if no Hindi voice is installed.
   - **Speak & Check** pronunciation shadowing via Web Speech Recognition (`hi-IN`, supported in Chrome for Android).
 - **Accessible Indian Heritage Theme (Light & Dark)**
   - Warm Khadi Ivory, Deep Indigo, Burnt Saffron, Peacock Teal, Turmeric Gold, Tulsi Green, and Kumkum Crimson (plus a calm Midnight Indigo & Diya Gold dark mode).

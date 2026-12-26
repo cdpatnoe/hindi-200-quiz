@@ -271,12 +271,12 @@
 
               <!-- Audio buttons when Hindi word is visible or after answering -->
               <div
-                x-show="speechAvailable && (currentQuiz.direction !== 'en-to-hi' || quizAnswered)"
+                x-show="currentQuiz.direction !== 'en-to-hi' || quizAnswered"
                 class="flex flex-wrap justify-center gap-2 mt-4"
               >
                 <button
                   type="button"
-                  @click="speak(currentQuiz.word.devanagari)"
+                  @click="speakWord(currentQuiz.word)"
                   class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-border-control bg-surface-subtle hover:bg-saffron-soft text-ink text-sm font-semibold cursor-pointer"
                 >
                   <svg class="icon-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a9 9 0 0 1 0 14"/></svg>
@@ -284,7 +284,7 @@
                 </button>
                 <button
                   type="button"
-                  @click="speakSlow(currentQuiz.word.devanagari)"
+                  @click="speakWord(currentQuiz.word, 0.68)"
                   class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-border-control bg-surface-subtle hover:bg-saffron-soft text-ink text-sm font-semibold cursor-pointer"
                 >
                   <svg class="icon-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
@@ -384,18 +384,16 @@
                   </p>
                   <div class="flex flex-wrap gap-2 mt-3">
                     <button
-                      x-show="speechAvailable"
                       type="button"
-                      @click="speak(sentenceFor(currentQuiz.word.id).devanagari)"
+                      @click="speakSentence(currentQuiz.word.id)"
                       class="px-3 py-1.5 rounded-lg border border-border-control bg-surface text-ink text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5"
                     >
                       <svg class="icon-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>
                       <span>Hear sentence</span>
                     </button>
                     <button
-                      x-show="speechAvailable"
                       type="button"
-                      @click="speakSlow(sentenceFor(currentQuiz.word.id).devanagari)"
+                      @click="speakSentence(currentQuiz.word.id, 0.68)"
                       class="px-3 py-1.5 rounded-lg border border-border-control bg-surface text-ink text-xs font-semibold cursor-pointer"
                     >
                       Slow
@@ -412,6 +410,7 @@
                   </div>
                   <p x-show="spokenFeedback" class="text-xs font-semibold mt-2 text-ink" x-text="spokenFeedback?.feedback"></p>
                   <p x-show="spokenError" class="text-xs font-semibold mt-2 text-incorrect-ink" x-text="spokenError"></p>
+                  <p x-show="audioError" class="text-xs font-semibold mt-2 text-incorrect-ink" x-text="audioError"></p>
                 </div>
               </template>
 
@@ -490,18 +489,16 @@
               <!-- Listen + Speak row -->
               <div class="flex flex-wrap justify-center gap-2 mt-4">
                 <button
-                  x-show="speechAvailable"
                   type="button"
-                  @click="speak(currentFlash.devanagari)"
+                  @click="speakWord(currentFlash)"
                   class="px-3.5 py-2 rounded-lg border border-border-control bg-surface-subtle hover:bg-saffron-soft text-ink text-sm font-semibold cursor-pointer inline-flex items-center gap-1.5"
                 >
                   <svg class="icon-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>
                   <span>Listen</span>
                 </button>
                 <button
-                  x-show="speechAvailable"
                   type="button"
-                  @click="speakSlow(currentFlash.devanagari)"
+                  @click="speakWord(currentFlash, 0.68)"
                   class="px-3.5 py-2 rounded-lg border border-border-control bg-surface-subtle hover:bg-saffron-soft text-ink text-sm font-semibold cursor-pointer"
                 >
                   Slow
@@ -518,6 +515,7 @@
               </div>
               <p x-show="spokenFeedback" class="text-sm font-semibold mt-2.5" :class="spokenFeedback?.matched ? 'text-correct-ink' : 'text-ink-muted'" x-text="spokenFeedback?.feedback"></p>
               <p x-show="spokenError" class="text-sm font-semibold mt-2.5 text-incorrect-ink" x-text="spokenError"></p>
+              <p x-show="audioError" class="text-sm font-semibold mt-2.5 text-incorrect-ink" x-text="audioError"></p>
             </div>
 
             <!-- Reveal answer area -->
@@ -551,17 +549,17 @@
                       <span x-text="sentenceAttribution(currentFlash.id)"></span>
                     </template>
                   </p>
-                  <div class="flex flex-wrap gap-2 mt-3" x-show="speechAvailable">
+                  <div class="flex flex-wrap gap-2 mt-3">
                     <button
                       type="button"
-                      @click="speak(sentenceFor(currentFlash.id).devanagari)"
+                      @click="speakSentence(currentFlash.id)"
                       class="px-3 py-1.5 rounded-lg border border-border-control bg-surface text-ink text-xs font-semibold cursor-pointer"
                     >
                       Play sentence
                     </button>
                     <button
                       type="button"
-                      @click="speakSlow(sentenceFor(currentFlash.id).devanagari)"
+                      @click="speakSentence(currentFlash.id, 0.68)"
                       class="px-3 py-1.5 rounded-lg border border-border-control bg-surface text-ink text-xs font-semibold cursor-pointer"
                     >
                       Play slow
@@ -688,17 +686,17 @@
                 <p class="text-3xl sm:text-4xl font-bold text-ink my-3" x-text="currentTyping.english"></p>
               </template>
 
-              <div x-show="speechAvailable && (settings.typingDirection !== 'en-to-hi-script' || typingResult)" class="flex justify-center gap-2 mt-3">
+              <div x-show="settings.typingDirection !== 'en-to-hi-script' || typingResult" class="flex justify-center gap-2 mt-3">
                 <button
                   type="button"
-                  @click="speak(currentTyping.devanagari)"
+                  @click="speakWord(currentTyping)"
                   class="px-3.5 py-1.5 rounded-lg border border-border-control bg-surface-subtle text-ink text-sm font-semibold cursor-pointer"
                 >
                   Listen
                 </button>
                 <button
                   type="button"
-                  @click="speakSlow(currentTyping.devanagari)"
+                  @click="speakWord(currentTyping, 0.68)"
                   class="px-3.5 py-1.5 rounded-lg border border-border-control bg-surface-subtle text-ink text-sm font-semibold cursor-pointer"
                 >
                   Slow
@@ -904,18 +902,16 @@
 
               <div class="flex flex-wrap items-center gap-2 mt-3">
                 <button
-                  x-show="speechAvailable"
                   type="button"
-                  @click="speak(word.devanagari)"
+                  @click="speakWord(word)"
                   class="px-3 py-1.5 rounded-lg border border-border-control bg-surface-subtle text-ink text-xs font-semibold cursor-pointer"
                   :aria-label="'Listen to ' + word.english"
                 >
                   Listen
                 </button>
                 <button
-                  x-show="speechAvailable"
                   type="button"
-                  @click="speakSlow(word.devanagari)"
+                  @click="speakWord(word, 0.68)"
                   class="px-3 py-1.5 rounded-lg border border-border-control bg-surface-subtle text-ink text-xs font-semibold cursor-pointer"
                   :aria-label="'Listen slowly to ' + word.english"
                 >
@@ -945,9 +941,8 @@
                       </template>
                     </p>
                     <button
-                      x-show="speechAvailable"
                       type="button"
-                      @click="speak(sentenceFor(word.id).devanagari)"
+                      @click="speakSentence(word.id)"
                       class="mt-2 px-2.5 py-1 rounded-md border border-border-control bg-surface-subtle text-ink text-xs font-semibold cursor-pointer"
                     >
                       Play sentence
@@ -1193,6 +1188,16 @@
               Reset progress
             </button>
           </div>
+        </section>
+
+        <!-- Offline Audio Pack -->
+        <section x-show="!customDataset" class="border-t border-border-subtle pt-4 space-y-2">
+          <h3 class="text-sm font-bold uppercase tracking-wider text-ink-muted">Offline Hindi Audio</h3>
+          <p class="text-xs text-ink-muted">Every word and sentence includes bundled neural Hindi audio (<code>hi-IN</code>). Clips cache automatically as you play them, or save all 400 clips now.</p>
+          <button type="button" @click="cacheAllAudio()" :disabled="audioCaching" class="px-4 py-2 rounded-lg border border-border-control bg-surface-subtle text-ink text-sm font-semibold cursor-pointer disabled:opacity-60">
+            <span x-text="audioCaching ? 'Saving audio…' : 'Save all 400 clips for offline'"></span>
+          </button>
+          <p x-show="audioCacheStatus" class="text-xs font-semibold text-peacock-soft-ink" x-text="audioCacheStatus"></p>
         </section>
 
         <!-- Install PWA on Android -->

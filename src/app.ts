@@ -15,7 +15,8 @@ import {
   isRecognitionSupported,
   isSpeechSupported,
   listenHindiOnce,
-  speakHindi,
+  playAudioFile,
+  speakHindiTts,
   stopListening,
   type SpokenComparison,
 } from './lib/speech';
@@ -79,6 +80,9 @@ export function createShabdaApp() {
     listeningTargetKey: '',
     spokenFeedback: null as SpokenComparison | null,
     spokenError: '',
+    audioError: '',
+    audioCaching: false,
+    audioCacheStatus: '',
     systemIsDark: false,
     installPromptEvent: null as Event | null,
     canInstallPwa: false,
@@ -429,17 +433,96 @@ export function createShabdaApp() {
       this.listeningTargetKey = '';
       this.spokenFeedback = null;
       this.spokenError = '';
+      this.audioError = '';
+    },
+
+    speakWord(word: HindiWord, rate = 1) {
+      this.audioError = '';
+      const onError = (msg: string) => {
+        this.audioError = msg;
+        this.announce(msg);
+      };
+      if (this.customDataset) {
+        speakHindiTts(word.devanagari, Math.min(1, rate * 0.88), onError);
+        return;
+      }
+      playAudioFile(`./audio/words/${word.id}.mp3`, rate, word.devanagari, onError);
+    },
+
+    speakSentence(wordId: number, rate = 1) {
+      const sentence = this.sentenceFor(wordId);
+      if (!sentence) return;
+      this.audioError = '';
+      const onError = (msg: string) => {
+        this.audioError = msg;
+        this.announce(msg);
+      };
+      if (this.customDataset) {
+        speakHindiTts(sentence.devanagari, Math.min(1, rate * 0.88), onError);
+        return;
+      }
+      playAudioFile(`./audio/sentences/${wordId}.mp3`, rate, sentence.devanagari, onError);
     },
 
     speak(text: string, rate = 0.88) {
-      const ok = speakHindi(text, rate);
-      if (!ok) {
-        this.announce('Speech synthesis is not available on this device.');
-      }
+      this.audioError = '';
+      speakHindiTts(text, rate, (msg) => {
+        this.audioError = msg;
+        this.announce(msg);
+      });
     },
 
     speakSlow(text: string) {
       this.speak(text, 0.58);
+    },
+
+    async cacheAllAudio() {
+      if (this.audioCaching || !('caches' in window)) return;
+      this.audioCaching = true;
+      const total = this.words.length * 2;
+      let done = 0;
+      let failed = 0;
+      this.audioCacheStatus = `Caching 0 / ${total} clips…`;
+      try {
+        const cache = await caches.open('shabda-hindi-audio-v1');
+        const urls: string[] = [];
+        for (const w of this.words) {
+          urls.push(`./audio/words/${w.id}.mp3`, `./audio/sentences/${w.id}.mp3`);
+        }
+        const batchSize = 8;
+        for (let i = 0; i < urls.length; i += batchSize) {
+          const batch = urls.slice(i, i + batchSize);
+          await Promise.all(
+            batch.map(async (url) => {
+              try {
+                const existing = await cache.match(url);
+                if (!existing) {
+                  const res = await fetch(url);
+                  if (res.ok) {
+                    await cache.put(url, res);
+                  } else {
+                    failed += 1;
+                  }
+                }
+              } catch {
+                failed += 1;
+              } finally {
+                done += 1;
+              }
+            }),
+          );
+          this.audioCacheStatus = `Caching ${done} / ${total} clips…`;
+        }
+        this.audioCacheStatus =
+          failed === 0
+            ? `All ${total} Hindi audio clips saved for offline use.`
+            : `Saved ${total - failed} / ${total} clips offline.`;
+        this.announce(this.audioCacheStatus);
+      } catch {
+        this.audioCacheStatus = 'Could not cache audio clips on this device.';
+      } finally {
+        this.audioCaching = false;
+      }
     },
 
     practiceSpeaking(targetText: string, targetKey: string) {

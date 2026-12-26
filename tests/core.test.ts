@@ -53,6 +53,15 @@ describe('Bundled Hindi dataset & example sentences', () => {
     assert.ok(tatoebaCount >= 195, `Expected at least 195 Tatoeba sentences, got ${tatoebaCount}`);
     assert.ok(nativeCount >= 150, `Expected at least 150 native sentences, got ${nativeCount}`);
   });
+
+  it('has bundled Hindi MP3 audio files for every word and sentence (400 clips)', () => {
+    for (const word of dataset.words) {
+      const wordMp3 = new URL(`../public/audio/words/${word.id}.mp3`, import.meta.url);
+      const sentMp3 = new URL(`../public/audio/sentences/${word.id}.mp3`, import.meta.url);
+      assert.ok(fs.statSync(wordMp3).size > 500, `Missing/empty word audio for id=${word.id}`);
+      assert.ok(fs.statSync(sentMp3).size > 500, `Missing/empty sentence audio for id=${word.id}`);
+    }
+  });
 });
 
 describe('Typing & Devanagari script checker', () => {
