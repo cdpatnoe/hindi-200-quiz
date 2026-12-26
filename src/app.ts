@@ -1,0 +1,925 @@
+import defaultDatasetRaw from './data/hindi_200_words.json';
+import { EXAMPLE_SENTENCES, type ExampleSentence } from './data/sentences';
+import {
+  applyReviewResult,
+  buildQuizQuestions,
+  buildStudyQueue,
+  filterWordsByCategory,
+  getMasteryLabel,
+  isDueForReview,
+  shuffle,
+  updateStudyStats,
+} from './lib/quiz';
+import {
+  compareSpokenHindi,
+  isRecognitionSupported,
+  isSpeechSupported,
+  listenHindiOnce,
+  speakHindi,
+  stopListening,
+  type SpokenComparison,
+} from './lib/speech';
+import {
+  applyThemePreference,
+  getDefaultState,
+  getDefaultStats,
+  getLocalDateKey,
+  loadStoredState,
+  saveStoredState,
+  validateWordDataset,
+} from './lib/storage';
+import { checkTypingAnswer, splitDevanagariAksharas } from './lib/typing';
+import type {
+  AppSettings,
+  AppView,
+  CategoryFilter,
+  HindiWord,
+  PartOfSpeech,
+  QuizDirection,
+  QuizLength,
+  QuizQuestion,
+  StoredState,
+  ThemePreference,
+  TypingCheckResult,
+  TypingDirection,
+  WordDataset,
+  WordProgress,
+} from './types';
+
+const defaultDataset = defaultDatasetRaw as WordDataset;
+
+const VIEW_TITLES: Record<AppView, string> = {
+  quiz: 'Quiz | Shabda — Hindi 200 Words',
+  flashcards: 'Flashcards | Shabda — Hindi 200 Words',
+  typing: 'Typing & Script Test | Shabda — Hindi 200 Words',
+  words: 'Word Bank | Shabda — Hindi 200 Words',
+};
+
+interface SessionSummary {
+  answered: number;
+  correct: number;
+  missed: HindiWord[];
+}
+
+export function createShabdaApp() {
+  const initial = loadStoredState();
+
+  return {
+    // Metadata
+    appVersion: __APP_VERSION__,
+    appCommit: __APP_COMMIT__,
+
+    // Navigation & overlays
+    view: 'quiz' as AppView,
+    liveAnnouncement: '',
+    statusToast: '',
+    speechAvailable: false,
+    recognitionAvailable: false,
+    isListening: false,
+    listeningTargetKey: '',
+    spokenFeedback: null as SpokenComparison | null,
+    spokenError: '',
+    systemIsDark: false,
+    installPromptEvent: null as Event | null,
+    canInstallPwa: false,
+    offlineReady: false,
+
+    // Persistent data
+    customDataset: initial.customDataset as WordDataset | null,
+    progress: initial.progress as Record<number, WordProgress>,
+    stats: initial.stats,
+    settings: initial.settings as AppSettings,
+
+    // Multiple Choice Quiz state
+    quizQuestions: [] as QuizQuestion[],
+    quizIndex: 0,
+    quizSelectedId: null as number | null,
+    quizAnswered: false,
+    quizCorrect: false,
+    quizSummary: null as SessionSummary | null,
+
+    // Flashcard state
+    flashQueue: [] as HindiWord[],
+    flashIndex: 0,
+    flashRevealed: false,
+    flashSummary: null as SessionSummary | null,
+
+    // Typing & Script Test state
+    typingQueue: [] as HindiWord[],
+    typingIndex: 0,
+    typingInput: '',
+    typingResult: null as TypingCheckResult | null,
+    typingShowHint: false,
+    typingShowTiles: false,
+    typingTiles: [] as string[],
+    typingSummary: null as SessionSummary | null,
+
+    // Word Bank state
+    searchQuery: '',
+    wordBankPos: 'all' as 'all' | PartOfSpeech,
+    wordBankMastery: 'all' as 'all' | 'new' | 'learning' | 'mastered',
+
+    // Settings / JSON import feedback
+    importMessage: '',
+    importIsError: false,
+
+    // Lifecycle
+    init(this: ReturnType<typeof createShabdaApp>) {
+      this.speechAvailable = isSpeechSupported();
+      this.recognitionAvailable = isRecognitionSupported();
+
+      const mq = window.matchMedia('(prefers-color-scheme: dark)');
+      this.systemIsDark = mq.matches;
+      mq.addEventListener('change', (event) => {
+        this.systemIsDark = event.matches;
+      });
+
+      // Keep theme synced across tabs
+      window.addEventListener('storage', (event) => {
+        if (event.key === 'shabda-color-scheme') {
+          const next: ThemePreference =
+            event.newValue === 'light' || event.newValue === 'dark'
+              ? event.newValue
+              : 'system';
+          this.settings.theme = next;
+        }
+      });
+
+      // Handle PWA install prompt (Android Chrome)
+      window.addEventListener('beforeinstallprompt', (event) => {
+        event.preventDefault();
+        this.installPromptEvent = event;
+        this.canInstallPwa = true;
+      });
+
+      window.addEventListener('appinstalled', () => {
+        this.canInstallPwa = false;
+        this.installPromptEvent = null;
+        this.announce('Shabda installed to your home screen.');
+      });
+
+      // Keyboard shortcuts for desktop / Bluetooth keyboards
+      window.addEventListener('keydown', (event) => {
+        this.handleGlobalKeydown(event);
+      });
+
+      // Fallback light-dismiss for browsers without <dialog closedby="any"> (Safari)
+      const dialogs = document.querySelectorAll('dialog.app-dialog');
+      dialogs.forEach((node) => {
+        if (node instanceof HTMLDialogElement && !('closedBy' in HTMLDialogElement.prototype)) {
+          node.addEventListener('click', (event) => {
+            if (event.target !== node) return;
+            const rect = node.getBoundingClientRect();
+            const inside =
+              rect.top <= event.clientY &&
+              event.clientY <= rect.top + rect.height &&
+              rect.left <= event.clientX &&
+              event.clientX <= rect.left + rect.width;
+            if (!inside) node.close();
+          });
+        }
+      });
+
+      // Track offline readiness
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.ready
+          .then(() => {
+            this.offlineReady = true;
+          })
+          .catch(() => {});
+      }
+
+      document.title = VIEW_TITLES[this.view];
+      this.startQuizSession();
+      this.startFlashSession();
+      this.startTypingSession();
+    },
+
+    // Computed helpers
+    get activeDataset(): WordDataset {
+      return this.customDataset ?? defaultDataset;
+    },
+
+    get words(): HindiWord[] {
+      return this.activeDataset.words;
+    },
+
+    get filteredPool(): HindiWord[] {
+      return filterWordsByCategory(this.words, this.settings.categoryFilter, this.progress);
+    },
+
+    get nounCount(): number {
+      return this.words.filter((w) => w.part_of_speech === 'noun').length;
+    },
+
+    get verbCount(): number {
+      return this.words.filter((w) => w.part_of_speech === 'verb').length;
+    },
+
+    get adjectiveCount(): number {
+      return this.words.filter((w) => w.part_of_speech === 'adjective').length;
+    },
+
+    get masteredCount(): number {
+      return this.words.filter((w) => getMasteryLabel(this.progress[w.id]) === 'Mastered').length;
+    },
+
+    get learningCount(): number {
+      return this.words.filter((w) => getMasteryLabel(this.progress[w.id]) === 'Learning').length;
+    },
+
+    get dueCount(): number {
+      return this.words.filter((w) => isDueForReview(this.progress[w.id])).length;
+    },
+
+    get todayReviewed(): number {
+      return this.stats.todayDate === getLocalDateKey() ? this.stats.todayReviewed : 0;
+    },
+
+    get accuracyPercent(): number {
+      if (this.stats.totalAnswered === 0) return 0;
+      return Math.round((this.stats.totalCorrect / this.stats.totalAnswered) * 100);
+    },
+
+    get currentQuiz(): QuizQuestion | null {
+      return this.quizQuestions[this.quizIndex] ?? null;
+    },
+
+    get currentFlash(): HindiWord | null {
+      return this.flashQueue[this.flashIndex] ?? null;
+    },
+
+    get currentTyping(): HindiWord | null {
+      return this.typingQueue[this.typingIndex] ?? null;
+    },
+
+    get filteredWordBank(): HindiWord[] {
+      const q = this.searchQuery.trim().toLowerCase();
+      return this.words.filter((word) => {
+        if (this.wordBankPos !== 'all' && word.part_of_speech !== this.wordBankPos) return false;
+        if (this.wordBankMastery !== 'all') {
+          const label = getMasteryLabel(this.progress[word.id]).toLowerCase();
+          if (label !== this.wordBankMastery) return false;
+        }
+        if (!q) return true;
+        return (
+          word.devanagari.toLowerCase().includes(q) ||
+          word.transliteration.toLowerCase().includes(q) ||
+          word.english.toLowerCase().includes(q)
+        );
+      });
+    },
+
+    get effectiveThemeLabel(): string {
+      if (this.settings.theme === 'system') {
+        return `System (${this.systemIsDark ? 'dark' : 'light'})`;
+      }
+      return this.settings.theme === 'dark' ? 'Dark' : 'Light';
+    },
+
+    get isCurrentlyDark(): boolean {
+      if (this.settings.theme === 'dark') return true;
+      if (this.settings.theme === 'light') return false;
+      return this.systemIsDark;
+    },
+
+    // Persistence & feedback
+    persist() {
+      const snapshot: StoredState = {
+        progress: this.progress,
+        stats: this.stats,
+        settings: this.settings,
+        customDataset: this.customDataset,
+      };
+      saveStoredState(snapshot);
+    },
+
+    announce(message: string) {
+      // Clear briefly so repeated identical messages still re-announce
+      this.liveAnnouncement = '';
+      window.setTimeout(() => {
+        this.liveAnnouncement = message;
+      }, 30);
+    },
+
+    switchView(next: AppView) {
+      this.clearSpokenFeedback();
+      this.view = next;
+      document.title = VIEW_TITLES[next];
+      window.scrollTo({ top: 0, behavior: 'auto' });
+      const headingId = next === 'words' ? 'main-heading-words' : 'main-heading';
+      window.setTimeout(() => {
+        const heading = document.getElementById(headingId);
+        if (heading instanceof HTMLElement) {
+          heading.focus({ preventScroll: true });
+        }
+      }, 20);
+    },
+
+    setTheme(pref: ThemePreference) {
+      this.settings.theme = pref;
+      applyThemePreference(pref);
+      this.persist();
+      this.announce(`Theme set to ${this.effectiveThemeLabel}.`);
+    },
+
+    toggleQuickTheme() {
+      // Two-state comfort toggle matching Modern Web Guidance:
+      // target = opposite of rendered; remove stored override if it matches OS preference.
+      const target: 'light' | 'dark' = this.isCurrentlyDark ? 'light' : 'dark';
+      const systemScheme: 'light' | 'dark' = this.systemIsDark ? 'dark' : 'light';
+      if (target === systemScheme) {
+        this.setTheme('system');
+      } else {
+        this.setTheme(target);
+      }
+    },
+
+    toggleTransliteration() {
+      this.settings.showTransliteration = !this.settings.showTransliteration;
+      this.persist();
+      this.announce(
+        this.settings.showTransliteration
+          ? 'Transliteration shown.'
+          : 'Transliteration hidden for script practice.',
+      );
+    },
+
+    setCategoryFilter(filter: CategoryFilter) {
+      this.settings.categoryFilter = filter;
+      this.persist();
+      this.startQuizSession();
+      this.startFlashSession();
+      this.startTypingSession();
+      this.announce(`Word filter updated to ${this.categoryLabel(filter)}.`);
+    },
+
+    setQuizDirection(direction: QuizDirection) {
+      this.settings.quizDirection = direction;
+      this.persist();
+      this.startQuizSession();
+    },
+
+    setTypingDirection(direction: TypingDirection) {
+      this.settings.typingDirection = direction;
+      this.persist();
+      this.startTypingSession();
+    },
+
+    setQuizLength(length: QuizLength) {
+      this.settings.quizLength = length;
+      this.persist();
+      this.startQuizSession();
+      this.startFlashSession();
+      this.startTypingSession();
+    },
+
+    setDailyGoal(goal: number) {
+      const clamped = Math.min(200, Math.max(5, Math.round(goal) || 20));
+      this.settings.dailyGoal = clamped;
+      this.persist();
+    },
+
+    categoryLabel(filter: CategoryFilter): string {
+      switch (filter) {
+        case 'noun':
+          return 'Nouns';
+        case 'verb':
+          return 'Verbs';
+        case 'adjective':
+          return 'Adjectives';
+        case 'review':
+          return 'Needs Review';
+        default:
+          return 'All Words';
+      }
+    },
+
+    masteryLabel(wordId: number): 'New' | 'Learning' | 'Mastered' {
+      return getMasteryLabel(this.progress[wordId]);
+    },
+
+    posMastered(pos: PartOfSpeech): number {
+      return this.words.filter(
+        (w) => w.part_of_speech === pos && getMasteryLabel(this.progress[w.id]) === 'Mastered',
+      ).length;
+    },
+
+    posTotal(pos: PartOfSpeech): number {
+      return this.words.filter((w) => w.part_of_speech === pos).length;
+    },
+
+    sentenceFor(wordId: number): ExampleSentence | null {
+      if (this.customDataset) return null;
+      return EXAMPLE_SENTENCES[wordId] ?? null;
+    },
+
+    sentenceAttribution(wordId: number): string {
+      const s = this.sentenceFor(wordId);
+      if (!s) return '';
+      if (s.source === 'Fallback example') return 'Fallback example (not on Tatoeba)';
+      const tierLabel =
+        s.tier === 'native' ? 'native speaker' : s.tier === 'fluent' ? 'fluent speaker' : 'community';
+      return `Tatoeba · @${s.author} (${tierLabel}) · ${s.license}`;
+    },
+
+    clearSpokenFeedback() {
+      stopListening();
+      this.isListening = false;
+      this.listeningTargetKey = '';
+      this.spokenFeedback = null;
+      this.spokenError = '';
+    },
+
+    speak(text: string, rate = 0.88) {
+      const ok = speakHindi(text, rate);
+      if (!ok) {
+        this.announce('Speech synthesis is not available on this device.');
+      }
+    },
+
+    speakSlow(text: string) {
+      this.speak(text, 0.58);
+    },
+
+    practiceSpeaking(targetText: string, targetKey: string) {
+      if (this.isListening && this.listeningTargetKey === targetKey) {
+        stopListening();
+        this.isListening = false;
+        this.listeningTargetKey = '';
+        return;
+      }
+
+      this.spokenFeedback = null;
+      this.spokenError = '';
+
+      if (!this.recognitionAvailable) {
+        this.spokenError =
+          'Speech recognition is not supported in this browser. Chrome on Android supports it.';
+        this.announce(this.spokenError);
+        return;
+      }
+
+      this.isListening = true;
+      this.listeningTargetKey = targetKey;
+      this.announce('Listening for Hindi pronunciation. Speak now.');
+
+      const started = listenHindiOnce({
+        onResult: (alternatives) => {
+          const result = compareSpokenHindi(alternatives, targetText);
+          this.spokenFeedback = result;
+          this.spokenError = '';
+          this.announce(result.feedback);
+        },
+        onError: (message) => {
+          this.spokenError = message;
+          this.spokenFeedback = null;
+          this.announce(message);
+        },
+        onEnd: () => {
+          this.isListening = false;
+          this.listeningTargetKey = '';
+        },
+      });
+
+      if (!started) {
+        this.isListening = false;
+        this.listeningTargetKey = '';
+      }
+    },
+
+    async triggerInstall() {
+      const evt = this.installPromptEvent as
+        | (Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> })
+        | null;
+      if (!evt) return;
+      await evt.prompt();
+      await evt.userChoice;
+      this.canInstallPwa = false;
+      this.installPromptEvent = null;
+    },
+
+    // Multiple Choice Quiz actions
+    startQuizSession(customWords?: HindiWord[]) {
+      const pool = customWords && customWords.length > 0 ? customWords : this.filteredPool;
+      const chosen = customWords
+        ? shuffle(customWords)
+        : buildStudyQueue(pool, this.progress, this.settings.quizLength);
+      this.quizQuestions = buildQuizQuestions(this.words, chosen, this.settings.quizDirection);
+      this.quizIndex = 0;
+      this.quizSelectedId = null;
+      this.quizAnswered = false;
+      this.quizCorrect = false;
+      this.quizSummary = { answered: 0, correct: 0, missed: [] };
+      if (this.quizQuestions.length === 0) {
+        this.quizSummary = null;
+      }
+    },
+
+    answerQuiz(choiceId: number) {
+      const q = this.currentQuiz;
+      if (!q || this.quizAnswered) return;
+
+      const isCorrect = choiceId === q.word.id;
+      this.quizSelectedId = choiceId;
+      this.quizAnswered = true;
+      this.quizCorrect = isCorrect;
+
+      this.progress = applyReviewResult(this.progress, q.word.id, isCorrect);
+      this.stats = updateStudyStats(this.stats, isCorrect);
+      if (this.quizSummary) {
+        this.quizSummary.answered += 1;
+        if (isCorrect) {
+          this.quizSummary.correct += 1;
+        } else {
+          this.quizSummary.missed.push(q.word);
+        }
+      }
+      this.persist();
+
+      this.announce(
+        isCorrect
+          ? `Correct! ${q.word.transliteration} means ${q.word.english}.`
+          : `Incorrect. ${q.word.transliteration} means ${q.word.english}.`,
+      );
+    },
+
+    nextQuizQuestion() {
+      this.clearSpokenFeedback();
+      if (this.quizIndex + 1 >= this.quizQuestions.length) {
+        this.quizIndex = this.quizQuestions.length;
+        this.quizAnswered = false;
+        this.announce(
+          `Quiz complete. You got ${this.quizSummary?.correct ?? 0} of ${this.quizSummary?.answered ?? 0} correct.`,
+        );
+      } else {
+        this.quizIndex += 1;
+        this.quizSelectedId = null;
+        this.quizAnswered = false;
+        this.quizCorrect = false;
+      }
+    },
+
+    retryMissedQuiz() {
+      if (!this.quizSummary || this.quizSummary.missed.length === 0) return;
+      this.startQuizSession([...this.quizSummary.missed]);
+    },
+
+    // Flashcard actions
+    startFlashSession(customWords?: HindiWord[]) {
+      const pool = customWords && customWords.length > 0 ? customWords : this.filteredPool;
+      this.flashQueue = customWords
+        ? shuffle(customWords)
+        : buildStudyQueue(pool, this.progress, this.settings.quizLength);
+      this.flashIndex = 0;
+      this.flashRevealed = false;
+      this.flashSummary = { answered: 0, correct: 0, missed: [] };
+    },
+
+    toggleFlashReveal() {
+      if (!this.currentFlash) return;
+      this.flashRevealed = !this.flashRevealed;
+      this.announce(
+        this.flashRevealed
+          ? `Answer revealed: ${this.currentFlash.english}, ${this.currentFlash.transliteration}.`
+          : 'Card flipped to prompt.',
+      );
+    },
+
+    rateFlashcard(gotIt: boolean) {
+      const word = this.currentFlash;
+      if (!word) return;
+      this.clearSpokenFeedback();
+      this.progress = applyReviewResult(this.progress, word.id, gotIt);
+      this.stats = updateStudyStats(this.stats, gotIt);
+      if (this.flashSummary) {
+        this.flashSummary.answered += 1;
+        if (gotIt) {
+          this.flashSummary.correct += 1;
+        } else {
+          this.flashSummary.missed.push(word);
+        }
+      }
+      this.persist();
+
+      if (this.flashIndex + 1 >= this.flashQueue.length) {
+        this.flashIndex = this.flashQueue.length;
+        this.announce(
+          `Flashcard session complete. ${this.flashSummary?.correct ?? 0} of ${this.flashSummary?.answered ?? 0} marked known.`,
+        );
+      } else {
+        this.flashIndex += 1;
+        this.flashRevealed = false;
+        this.announce(gotIt ? 'Marked Got it. Next card.' : 'Marked Still learning. Next card.');
+      }
+    },
+
+    retryMissedFlash() {
+      if (!this.flashSummary || this.flashSummary.missed.length === 0) return;
+      this.startFlashSession([...this.flashSummary.missed]);
+    },
+
+    // Typing & Devanagari Script Test actions
+    startTypingSession(customWords?: HindiWord[]) {
+      const pool = customWords && customWords.length > 0 ? customWords : this.filteredPool;
+      this.typingQueue = customWords
+        ? shuffle(customWords)
+        : buildStudyQueue(pool, this.progress, this.settings.quizLength);
+      this.typingIndex = 0;
+      this.typingInput = '';
+      this.typingResult = null;
+      this.typingShowHint = false;
+      this.typingSummary = { answered: 0, correct: 0, missed: [] };
+      this.buildScriptTiles();
+    },
+
+    buildScriptTiles() {
+      const word = this.currentTyping;
+      if (!word) {
+        this.typingTiles = [];
+        return;
+      }
+      const correctAksharas = splitDevanagariAksharas(word.devanagari);
+      const decoyPool: string[] = [];
+      for (const other of shuffle(this.words)) {
+        if (other.id === word.id) continue;
+        for (const ak of splitDevanagariAksharas(other.devanagari)) {
+          if (!correctAksharas.includes(ak) && !decoyPool.includes(ak)) {
+            decoyPool.push(ak);
+          }
+          if (decoyPool.length >= 4) break;
+        }
+        if (decoyPool.length >= 4) break;
+      }
+      this.typingTiles = shuffle([...correctAksharas, ...decoyPool]);
+    },
+
+    appendTile(tile: string) {
+      if (this.typingResult) return;
+      this.typingInput += tile;
+      const inputEl = document.getElementById('typing-answer-input');
+      if (inputEl instanceof HTMLInputElement) {
+        inputEl.focus();
+      }
+    },
+
+    clearTypingInput() {
+      if (this.typingResult) return;
+      this.typingInput = '';
+      const inputEl = document.getElementById('typing-answer-input');
+      if (inputEl instanceof HTMLInputElement) {
+        inputEl.focus();
+      }
+    },
+
+    backspaceTypingTile() {
+      if (this.typingResult || !this.typingInput) return;
+      const parts = splitDevanagariAksharas(this.typingInput);
+      parts.pop();
+      this.typingInput = parts.join('');
+    },
+
+    submitTypingAnswer() {
+      const word = this.currentTyping;
+      if (!word) return;
+      if (this.typingResult) {
+        this.nextTypingWord();
+        return;
+      }
+      if (!this.typingInput.trim()) {
+        this.announce('Please type an answer first.');
+        return;
+      }
+
+      const result = checkTypingAnswer(word, this.settings.typingDirection, this.typingInput);
+      this.typingResult = result;
+      this.progress = applyReviewResult(this.progress, word.id, result.correct);
+      this.stats = updateStudyStats(this.stats, result.correct);
+      if (this.typingSummary) {
+        this.typingSummary.answered += 1;
+        if (result.correct) {
+          this.typingSummary.correct += 1;
+        } else {
+          this.typingSummary.missed.push(word);
+        }
+      }
+      this.persist();
+      this.announce(result.feedback);
+    },
+
+    skipTypingWord() {
+      const word = this.currentTyping;
+      if (!word || this.typingResult) return;
+      this.typingResult = {
+        correct: false,
+        exactMatch: false,
+        normalizedExpected: [
+          this.settings.typingDirection === 'en-to-hi-script'
+            ? word.devanagari
+            : this.settings.typingDirection === 'hi-to-en'
+              ? word.english
+              : word.transliteration,
+        ],
+        feedback: `Skipped. Answer: ${word.devanagari} (${word.transliteration}) — ${word.english}.`,
+      };
+      this.progress = applyReviewResult(this.progress, word.id, false);
+      this.stats = updateStudyStats(this.stats, false);
+      if (this.typingSummary) {
+        this.typingSummary.answered += 1;
+        this.typingSummary.missed.push(word);
+      }
+      this.persist();
+      this.announce(this.typingResult.feedback);
+    },
+
+    nextTypingWord() {
+      this.clearSpokenFeedback();
+      if (this.typingIndex + 1 >= this.typingQueue.length) {
+        this.typingIndex = this.typingQueue.length;
+        this.announce(
+          `Typing test complete. ${this.typingSummary?.correct ?? 0} of ${this.typingSummary?.answered ?? 0} correct.`,
+        );
+      } else {
+        this.typingIndex += 1;
+        this.typingInput = '';
+        this.typingResult = null;
+        this.typingShowHint = false;
+        this.buildScriptTiles();
+        window.setTimeout(() => {
+          const inputEl = document.getElementById('typing-answer-input');
+          if (inputEl instanceof HTMLInputElement) {
+            inputEl.focus();
+          }
+        }, 20);
+      }
+    },
+
+    retryMissedTyping() {
+      if (!this.typingSummary || this.typingSummary.missed.length === 0) return;
+      this.startTypingSession([...this.typingSummary.missed]);
+    },
+
+    typingHintText(): string {
+      const word = this.currentTyping;
+      if (!word) return '';
+      if (this.settings.typingDirection === 'hi-to-en') {
+        const first = word.english.split('/')[0]?.trim() ?? word.english;
+        return `Starts with "${first.slice(0, 2)}..." (${word.part_of_speech})`;
+      }
+      if (this.settings.typingDirection === 'en-to-hi-script') {
+        const firstAkshara = splitDevanagariAksharas(word.devanagari)[0] ?? '';
+        return `Starts with ${firstAkshara} · Transliteration: ${word.transliteration}`;
+      }
+      return `Starts with "${word.transliteration.slice(0, 2)}..." · Meaning: ${word.english}`;
+    },
+
+    // Word Bank actions
+    toggleWordMastered(word: HindiWord) {
+      const current = getMasteryLabel(this.progress[word.id]);
+      if (current === 'Mastered') {
+        const next = { ...this.progress };
+        delete next[word.id];
+        this.progress = next;
+        this.announce(`${word.english} reset to New.`);
+      } else {
+        this.progress = {
+          ...this.progress,
+          [word.id]: {
+            box: 4,
+            correct: Math.max(3, (this.progress[word.id]?.correct ?? 0) + 1),
+            incorrect: this.progress[word.id]?.incorrect ?? 0,
+            streak: Math.max(3, this.progress[word.id]?.streak ?? 0),
+            lastReviewedAt: Date.now(),
+            nextReviewAt: Date.now() + 14 * 24 * 60 * 60 * 1000,
+          },
+        };
+        this.announce(`${word.english} marked Mastered.`);
+      }
+      this.persist();
+    },
+
+    // Dialog helpers
+    openDialog(id: string) {
+      const el = document.getElementById(id);
+      if (el instanceof HTMLDialogElement && !el.open) {
+        this.importMessage = '';
+        this.importIsError = false;
+        el.showModal();
+      }
+    },
+
+    closeDialog(id: string) {
+      const el = document.getElementById(id);
+      if (el instanceof HTMLDialogElement && el.open) {
+        el.close();
+      }
+    },
+
+    // JSON import / reset
+    async handleJsonImport(event: Event) {
+      const input = event.target;
+      if (!(input instanceof HTMLInputElement) || !input.files?.[0]) return;
+      const file = input.files[0];
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text) as unknown;
+        const result = validateWordDataset(parsed);
+        if (!result.ok) {
+          this.importIsError = true;
+          this.importMessage = result.error;
+          return;
+        }
+        this.customDataset = result.dataset;
+        this.progress = {};
+        this.persist();
+        this.startQuizSession();
+        this.startFlashSession();
+        this.startTypingSession();
+        this.importIsError = false;
+        this.importMessage = `Loaded "${result.dataset.title}" (${result.dataset.words.length} words).`;
+        this.announce(this.importMessage);
+      } catch {
+        this.importIsError = true;
+        this.importMessage = 'Could not parse that file as valid JSON.';
+      } finally {
+        input.value = '';
+      }
+    },
+
+    restoreBundledDataset() {
+      this.customDataset = null;
+      this.progress = {};
+      this.persist();
+      this.startQuizSession();
+      this.startFlashSession();
+      this.startTypingSession();
+      this.importIsError = false;
+      this.importMessage = 'Restored the bundled 200 Hindi words list.';
+      this.announce(this.importMessage);
+    },
+
+    exportProgress() {
+      const payload = JSON.stringify(
+        {
+          exportedAt: new Date().toISOString(),
+          datasetTitle: this.activeDataset.title,
+          progress: this.progress,
+          stats: this.stats,
+        },
+        null,
+        2,
+      );
+      const blob = new Blob([payload], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `shabda-progress-${getLocalDateKey()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      this.announce('Exported study progress JSON.');
+    },
+
+    resetAllProgress() {
+      const confirmed = window.confirm('Reset all mastery progress, streaks, and daily counts?');
+      if (!confirmed) return;
+      const defaults = getDefaultState();
+      this.progress = defaults.progress;
+      this.stats = getDefaultStats();
+      this.persist();
+      this.startQuizSession();
+      this.startFlashSession();
+      this.startTypingSession();
+      this.announce('All study progress has been reset.');
+    },
+
+    handleGlobalKeydown(event: KeyboardEvent) {
+      // Ignore shortcuts while typing in an input/select/textarea or when a dialog is open
+      if (document.querySelector('dialog[open]')) return;
+      const target = event.target as HTMLElement | null;
+      const tag = target?.tagName ?? '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+      if (this.view === 'quiz' && this.currentQuiz) {
+        if (!this.quizAnswered && ['1', '2', '3', '4'].includes(event.key)) {
+          const idx = Number(event.key) - 1;
+          const choice = this.currentQuiz.choices[idx];
+          if (choice) {
+            event.preventDefault();
+            this.answerQuiz(choice.id);
+          }
+        } else if (this.quizAnswered && event.key === 'ArrowRight') {
+          event.preventDefault();
+          this.nextQuizQuestion();
+        }
+      } else if (this.view === 'flashcards' && this.currentFlash) {
+        if (event.key === 'ArrowRight' && this.flashRevealed) {
+          event.preventDefault();
+          this.rateFlashcard(true);
+        } else if (event.key === 'ArrowLeft' && this.flashRevealed) {
+          event.preventDefault();
+          this.rateFlashcard(false);
+        }
+      }
+    },
+  };
+}

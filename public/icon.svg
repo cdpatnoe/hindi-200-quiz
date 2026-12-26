@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#1B2036"/>
+  <rect x="28" y="28" width="456" height="456" rx="90" fill="none" stroke="#F4A261" stroke-width="10" stroke-opacity="0.45"/>
+  <!-- Minimalist diya / lotus flame emblem -->
+  <path d="M256 96c44 58 80 106 80 156 0 44-36 80-80 80s-80-36-80-80c0-50 36-98 80-156Z" fill="#F4A261"/>
+  <path d="M256 176c21 29 38 52 38 78 0 21-17 38-38 38s-38-17-38-38c0-26 17-49 38-78Z" fill="#FFF3D6"/>
+  <path d="M126 346c36-20 82-30 130-30s94 10 130 30l-32 68H158l-32-68Z" fill="#5CD1C8"/>
+  <path d="M174 346h164" stroke="#1B2036" stroke-width="8" stroke-linecap="round" stroke-opacity="0.35"/>
+</svg>

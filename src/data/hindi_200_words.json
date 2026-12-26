@@ -1,0 +1,1611 @@
+{
+  "title": "200 Most Important Daily Conversation Words in Hindi",
+  "counts": {
+    "total": 200,
+    "nouns": 75,
+    "verbs": 65,
+    "adjectives": 60
+  },
+  "words": [
+    {
+      "id": 1,
+      "category_index": 1,
+      "part_of_speech": "noun",
+      "devanagari": "आदमी",
+      "transliteration": "ādmī",
+      "english": "man / person"
+    },
+    {
+      "id": 2,
+      "category_index": 2,
+      "part_of_speech": "noun",
+      "devanagari": "औरत",
+      "transliteration": "aurat",
+      "english": "woman"
+    },
+    {
+      "id": 3,
+      "category_index": 3,
+      "part_of_speech": "noun",
+      "devanagari": "बच्चा",
+      "transliteration": "baccā",
+      "english": "child"
+    },
+    {
+      "id": 4,
+      "category_index": 4,
+      "part_of_speech": "noun",
+      "devanagari": "लड़का",
+      "transliteration": "laṛkā",
+      "english": "boy"
+    },
+    {
+      "id": 5,
+      "category_index": 5,
+      "part_of_speech": "noun",
+      "devanagari": "लड़की",
+      "transliteration": "laṛkī",
+      "english": "girl"
+    },
+    {
+      "id": 6,
+      "category_index": 6,
+      "part_of_speech": "noun",
+      "devanagari": "दोस्त",
+      "transliteration": "dost",
+      "english": "friend"
+    },
+    {
+      "id": 7,
+      "category_index": 7,
+      "part_of_speech": "noun",
+      "devanagari": "परिवार",
+      "transliteration": "parivār",
+      "english": "family"
+    },
+    {
+      "id": 8,
+      "category_index": 8,
+      "part_of_speech": "noun",
+      "devanagari": "माँ",
+      "transliteration": "mā̃",
+      "english": "mother"
+    },
+    {
+      "id": 9,
+      "category_index": 9,
+      "part_of_speech": "noun",
+      "devanagari": "पिता",
+      "transliteration": "pitā",
+      "english": "father"
+    },
+    {
+      "id": 10,
+      "category_index": 10,
+      "part_of_speech": "noun",
+      "devanagari": "भाई",
+      "transliteration": "bhāī",
+      "english": "brother"
+    },
+    {
+      "id": 11,
+      "category_index": 11,
+      "part_of_speech": "noun",
+      "devanagari": "बहन",
+      "transliteration": "bahan",
+      "english": "sister"
+    },
+    {
+      "id": 12,
+      "category_index": 12,
+      "part_of_speech": "noun",
+      "devanagari": "पति",
+      "transliteration": "pati",
+      "english": "husband"
+    },
+    {
+      "id": 13,
+      "category_index": 13,
+      "part_of_speech": "noun",
+      "devanagari": "पत्नी",
+      "transliteration": "patnī",
+      "english": "wife"
+    },
+    {
+      "id": 14,
+      "category_index": 14,
+      "part_of_speech": "noun",
+      "devanagari": "बेटा",
+      "transliteration": "beṭā",
+      "english": "son"
+    },
+    {
+      "id": 15,
+      "category_index": 15,
+      "part_of_speech": "noun",
+      "devanagari": "बेटी",
+      "transliteration": "beṭī",
+      "english": "daughter"
+    },
+    {
+      "id": 16,
+      "category_index": 16,
+      "part_of_speech": "noun",
+      "devanagari": "लोग",
+      "transliteration": "log",
+      "english": "people"
+    },
+    {
+      "id": 17,
+      "category_index": 17,
+      "part_of_speech": "noun",
+      "devanagari": "नाम",
+      "transliteration": "nām",
+      "english": "name"
+    },
+    {
+      "id": 18,
+      "category_index": 18,
+      "part_of_speech": "noun",
+      "devanagari": "घर",
+      "transliteration": "ghar",
+      "english": "house / home"
+    },
+    {
+      "id": 19,
+      "category_index": 19,
+      "part_of_speech": "noun",
+      "devanagari": "कमरा",
+      "transliteration": "kamrā",
+      "english": "room"
+    },
+    {
+      "id": 20,
+      "category_index": 20,
+      "part_of_speech": "noun",
+      "devanagari": "दरवाज़ा",
+      "transliteration": "darvāzā",
+      "english": "door"
+    },
+    {
+      "id": 21,
+      "category_index": 21,
+      "part_of_speech": "noun",
+      "devanagari": "खिड़की",
+      "transliteration": "khiṛkī",
+      "english": "window"
+    },
+    {
+      "id": 22,
+      "category_index": 22,
+      "part_of_speech": "noun",
+      "devanagari": "सड़क",
+      "transliteration": "saṛak",
+      "english": "road / street"
+    },
+    {
+      "id": 23,
+      "category_index": 23,
+      "part_of_speech": "noun",
+      "devanagari": "शहर",
+      "transliteration": "śahar",
+      "english": "city"
+    },
+    {
+      "id": 24,
+      "category_index": 24,
+      "part_of_speech": "noun",
+      "devanagari": "गाँव",
+      "transliteration": "gā̃v",
+      "english": "village"
+    },
+    {
+      "id": 25,
+      "category_index": 25,
+      "part_of_speech": "noun",
+      "devanagari": "देश",
+      "transliteration": "deś",
+      "english": "country"
+    },
+    {
+      "id": 26,
+      "category_index": 26,
+      "part_of_speech": "noun",
+      "devanagari": "जगह",
+      "transliteration": "jagah",
+      "english": "place"
+    },
+    {
+      "id": 27,
+      "category_index": 27,
+      "part_of_speech": "noun",
+      "devanagari": "दुकान",
+      "transliteration": "dukān",
+      "english": "shop"
+    },
+    {
+      "id": 28,
+      "category_index": 28,
+      "part_of_speech": "noun",
+      "devanagari": "बाज़ार",
+      "transliteration": "bāzār",
+      "english": "market"
+    },
+    {
+      "id": 29,
+      "category_index": 29,
+      "part_of_speech": "noun",
+      "devanagari": "दफ़्तर",
+      "transliteration": "daftar",
+      "english": "office"
+    },
+    {
+      "id": 30,
+      "category_index": 30,
+      "part_of_speech": "noun",
+      "devanagari": "स्कूल",
+      "transliteration": "skūl",
+      "english": "school"
+    },
+    {
+      "id": 31,
+      "category_index": 31,
+      "part_of_speech": "noun",
+      "devanagari": "अस्पताल",
+      "transliteration": "aspatāl",
+      "english": "hospital"
+    },
+    {
+      "id": 32,
+      "category_index": 32,
+      "part_of_speech": "noun",
+      "devanagari": "पानी",
+      "transliteration": "pānī",
+      "english": "water"
+    },
+    {
+      "id": 33,
+      "category_index": 33,
+      "part_of_speech": "noun",
+      "devanagari": "खाना",
+      "transliteration": "khānā",
+      "english": "food / meal"
+    },
+    {
+      "id": 34,
+      "category_index": 34,
+      "part_of_speech": "noun",
+      "devanagari": "चाय",
+      "transliteration": "cāy",
+      "english": "tea"
+    },
+    {
+      "id": 35,
+      "category_index": 35,
+      "part_of_speech": "noun",
+      "devanagari": "दूध",
+      "transliteration": "dūdh",
+      "english": "milk"
+    },
+    {
+      "id": 36,
+      "category_index": 36,
+      "part_of_speech": "noun",
+      "devanagari": "रोटी",
+      "transliteration": "roṭī",
+      "english": "flatbread / bread"
+    },
+    {
+      "id": 37,
+      "category_index": 37,
+      "part_of_speech": "noun",
+      "devanagari": "चावल",
+      "transliteration": "cāval",
+      "english": "rice"
+    },
+    {
+      "id": 38,
+      "category_index": 38,
+      "part_of_speech": "noun",
+      "devanagari": "फल",
+      "transliteration": "phal",
+      "english": "fruit"
+    },
+    {
+      "id": 39,
+      "category_index": 39,
+      "part_of_speech": "noun",
+      "devanagari": "सब्ज़ी",
+      "transliteration": "sabzī",
+      "english": "vegetable"
+    },
+    {
+      "id": 40,
+      "category_index": 40,
+      "part_of_speech": "noun",
+      "devanagari": "नमक",
+      "transliteration": "namak",
+      "english": "salt"
+    },
+    {
+      "id": 41,
+      "category_index": 41,
+      "part_of_speech": "noun",
+      "devanagari": "चीनी",
+      "transliteration": "cīnī",
+      "english": "sugar"
+    },
+    {
+      "id": 42,
+      "category_index": 42,
+      "part_of_speech": "noun",
+      "devanagari": "समय",
+      "transliteration": "samay",
+      "english": "time"
+    },
+    {
+      "id": 43,
+      "category_index": 43,
+      "part_of_speech": "noun",
+      "devanagari": "दिन",
+      "transliteration": "din",
+      "english": "day"
+    },
+    {
+      "id": 44,
+      "category_index": 44,
+      "part_of_speech": "noun",
+      "devanagari": "रात",
+      "transliteration": "rāt",
+      "english": "night"
+    },
+    {
+      "id": 45,
+      "category_index": 45,
+      "part_of_speech": "noun",
+      "devanagari": "सुबह",
+      "transliteration": "subah",
+      "english": "morning"
+    },
+    {
+      "id": 46,
+      "category_index": 46,
+      "part_of_speech": "noun",
+      "devanagari": "शाम",
+      "transliteration": "śām",
+      "english": "evening"
+    },
+    {
+      "id": 47,
+      "category_index": 47,
+      "part_of_speech": "noun",
+      "devanagari": "हफ़्ता",
+      "transliteration": "haftā",
+      "english": "week"
+    },
+    {
+      "id": 48,
+      "category_index": 48,
+      "part_of_speech": "noun",
+      "devanagari": "महीना",
+      "transliteration": "mahīnā",
+      "english": "month"
+    },
+    {
+      "id": 49,
+      "category_index": 49,
+      "part_of_speech": "noun",
+      "devanagari": "साल",
+      "transliteration": "sāl",
+      "english": "year"
+    },
+    {
+      "id": 50,
+      "category_index": 50,
+      "part_of_speech": "noun",
+      "devanagari": "काम",
+      "transliteration": "kām",
+      "english": "work / job"
+    },
+    {
+      "id": 51,
+      "category_index": 51,
+      "part_of_speech": "noun",
+      "devanagari": "पैसा",
+      "transliteration": "paisā",
+      "english": "money"
+    },
+    {
+      "id": 52,
+      "category_index": 52,
+      "part_of_speech": "noun",
+      "devanagari": "कीमत",
+      "transliteration": "kīmat",
+      "english": "price"
+    },
+    {
+      "id": 53,
+      "category_index": 53,
+      "part_of_speech": "noun",
+      "devanagari": "चीज़",
+      "transliteration": "cīz",
+      "english": "thing"
+    },
+    {
+      "id": 54,
+      "category_index": 54,
+      "part_of_speech": "noun",
+      "devanagari": "बात",
+      "transliteration": "bāt",
+      "english": "matter / talk / conversation"
+    },
+    {
+      "id": 55,
+      "category_index": 55,
+      "part_of_speech": "noun",
+      "devanagari": "सवाल",
+      "transliteration": "savāl",
+      "english": "question"
+    },
+    {
+      "id": 56,
+      "category_index": 56,
+      "part_of_speech": "noun",
+      "devanagari": "जवाब",
+      "transliteration": "javāb",
+      "english": "answer"
+    },
+    {
+      "id": 57,
+      "category_index": 57,
+      "part_of_speech": "noun",
+      "devanagari": "भाषा",
+      "transliteration": "bhāṣā",
+      "english": "language"
+    },
+    {
+      "id": 58,
+      "category_index": 58,
+      "part_of_speech": "noun",
+      "devanagari": "किताब",
+      "transliteration": "kitāb",
+      "english": "book"
+    },
+    {
+      "id": 59,
+      "category_index": 59,
+      "part_of_speech": "noun",
+      "devanagari": "फ़ोन",
+      "transliteration": "fon",
+      "english": "phone"
+    },
+    {
+      "id": 60,
+      "category_index": 60,
+      "part_of_speech": "noun",
+      "devanagari": "गाड़ी",
+      "transliteration": "gāṛī",
+      "english": "car / vehicle / train"
+    },
+    {
+      "id": 61,
+      "category_index": 61,
+      "part_of_speech": "noun",
+      "devanagari": "रास्ता",
+      "transliteration": "rāstā",
+      "english": "way / path"
+    },
+    {
+      "id": 62,
+      "category_index": 62,
+      "part_of_speech": "noun",
+      "devanagari": "हाथ",
+      "transliteration": "hāth",
+      "english": "hand"
+    },
+    {
+      "id": 63,
+      "category_index": 63,
+      "part_of_speech": "noun",
+      "devanagari": "पैर",
+      "transliteration": "pair",
+      "english": "foot / leg"
+    },
+    {
+      "id": 64,
+      "category_index": 64,
+      "part_of_speech": "noun",
+      "devanagari": "आँख",
+      "transliteration": "ā̃kh",
+      "english": "eye"
+    },
+    {
+      "id": 65,
+      "category_index": 65,
+      "part_of_speech": "noun",
+      "devanagari": "मुँह",
+      "transliteration": "mũh",
+      "english": "mouth / face"
+    },
+    {
+      "id": 66,
+      "category_index": 66,
+      "part_of_speech": "noun",
+      "devanagari": "दिल",
+      "transliteration": "dil",
+      "english": "heart"
+    },
+    {
+      "id": 67,
+      "category_index": 67,
+      "part_of_speech": "noun",
+      "devanagari": "सिर",
+      "transliteration": "sir",
+      "english": "head"
+    },
+    {
+      "id": 68,
+      "category_index": 68,
+      "part_of_speech": "noun",
+      "devanagari": "तबीयत",
+      "transliteration": "tabīyat",
+      "english": "health / well-being"
+    },
+    {
+      "id": 69,
+      "category_index": 69,
+      "part_of_speech": "noun",
+      "devanagari": "नींद",
+      "transliteration": "nīnd",
+      "english": "sleep"
+    },
+    {
+      "id": 70,
+      "category_index": 70,
+      "part_of_speech": "noun",
+      "devanagari": "धूप",
+      "transliteration": "dhūp",
+      "english": "sunlight"
+    },
+    {
+      "id": 71,
+      "category_index": 71,
+      "part_of_speech": "noun",
+      "devanagari": "बारिश",
+      "transliteration": "bāriś",
+      "english": "rain"
+    },
+    {
+      "id": 72,
+      "category_index": 72,
+      "part_of_speech": "noun",
+      "devanagari": "मौसम",
+      "transliteration": "mausam",
+      "english": "weather"
+    },
+    {
+      "id": 73,
+      "category_index": 73,
+      "part_of_speech": "noun",
+      "devanagari": "कपड़े",
+      "transliteration": "kapṛe",
+      "english": "clothes"
+    },
+    {
+      "id": 74,
+      "category_index": 74,
+      "part_of_speech": "noun",
+      "devanagari": "आवाज़",
+      "transliteration": "āvāz",
+      "english": "voice / sound"
+    },
+    {
+      "id": 75,
+      "category_index": 75,
+      "part_of_speech": "noun",
+      "devanagari": "दुनिया",
+      "transliteration": "duniyā",
+      "english": "world"
+    },
+    {
+      "id": 76,
+      "category_index": 1,
+      "part_of_speech": "verb",
+      "devanagari": "होना",
+      "transliteration": "honā",
+      "english": "to be / happen"
+    },
+    {
+      "id": 77,
+      "category_index": 2,
+      "part_of_speech": "verb",
+      "devanagari": "करना",
+      "transliteration": "karnā",
+      "english": "to do / make"
+    },
+    {
+      "id": 78,
+      "category_index": 3,
+      "part_of_speech": "verb",
+      "devanagari": "जाना",
+      "transliteration": "jānā",
+      "english": "to go"
+    },
+    {
+      "id": 79,
+      "category_index": 4,
+      "part_of_speech": "verb",
+      "devanagari": "आना",
+      "transliteration": "ānā",
+      "english": "to come"
+    },
+    {
+      "id": 80,
+      "category_index": 5,
+      "part_of_speech": "verb",
+      "devanagari": "रहना",
+      "transliteration": "rahnā",
+      "english": "to live / stay"
+    },
+    {
+      "id": 81,
+      "category_index": 6,
+      "part_of_speech": "verb",
+      "devanagari": "लेना",
+      "transliteration": "lenā",
+      "english": "to take"
+    },
+    {
+      "id": 82,
+      "category_index": 7,
+      "part_of_speech": "verb",
+      "devanagari": "देना",
+      "transliteration": "denā",
+      "english": "to give"
+    },
+    {
+      "id": 83,
+      "category_index": 8,
+      "part_of_speech": "verb",
+      "devanagari": "खाना",
+      "transliteration": "khānā",
+      "english": "to eat"
+    },
+    {
+      "id": 84,
+      "category_index": 9,
+      "part_of_speech": "verb",
+      "devanagari": "पीना",
+      "transliteration": "pīnā",
+      "english": "to drink"
+    },
+    {
+      "id": 85,
+      "category_index": 10,
+      "part_of_speech": "verb",
+      "devanagari": "सोना",
+      "transliteration": "sonā",
+      "english": "to sleep"
+    },
+    {
+      "id": 86,
+      "category_index": 11,
+      "part_of_speech": "verb",
+      "devanagari": "उठना",
+      "transliteration": "uṭhnā",
+      "english": "to get up / wake up"
+    },
+    {
+      "id": 87,
+      "category_index": 12,
+      "part_of_speech": "verb",
+      "devanagari": "बैठना",
+      "transliteration": "baiṭhnā",
+      "english": "to sit"
+    },
+    {
+      "id": 88,
+      "category_index": 13,
+      "part_of_speech": "verb",
+      "devanagari": "खड़ा होना",
+      "transliteration": "khaṛā honā",
+      "english": "to stand"
+    },
+    {
+      "id": 89,
+      "category_index": 14,
+      "part_of_speech": "verb",
+      "devanagari": "चलना",
+      "transliteration": "calnā",
+      "english": "to walk / move / work (function)"
+    },
+    {
+      "id": 90,
+      "category_index": 15,
+      "part_of_speech": "verb",
+      "devanagari": "दौड़ना",
+      "transliteration": "dauṛnā",
+      "english": "to run"
+    },
+    {
+      "id": 91,
+      "category_index": 16,
+      "part_of_speech": "verb",
+      "devanagari": "बोलना",
+      "transliteration": "bolnā",
+      "english": "to speak / talk"
+    },
+    {
+      "id": 92,
+      "category_index": 17,
+      "part_of_speech": "verb",
+      "devanagari": "कहना",
+      "transliteration": "kahnā",
+      "english": "to say / tell"
+    },
+    {
+      "id": 93,
+      "category_index": 18,
+      "part_of_speech": "verb",
+      "devanagari": "सुनना",
+      "transliteration": "sunnā",
+      "english": "to listen / hear"
+    },
+    {
+      "id": 94,
+      "category_index": 19,
+      "part_of_speech": "verb",
+      "devanagari": "देखना",
+      "transliteration": "dekhnā",
+      "english": "to see / watch / look"
+    },
+    {
+      "id": 95,
+      "category_index": 20,
+      "part_of_speech": "verb",
+      "devanagari": "पढ़ना",
+      "transliteration": "paṛhnā",
+      "english": "to read / study"
+    },
+    {
+      "id": 96,
+      "category_index": 21,
+      "part_of_speech": "verb",
+      "devanagari": "लिखना",
+      "transliteration": "likhnā",
+      "english": "to write"
+    },
+    {
+      "id": 97,
+      "category_index": 22,
+      "part_of_speech": "verb",
+      "devanagari": "सीखना",
+      "transliteration": "sīkhnā",
+      "english": "to learn"
+    },
+    {
+      "id": 98,
+      "category_index": 23,
+      "part_of_speech": "verb",
+      "devanagari": "सिखाना",
+      "transliteration": "sikhānā",
+      "english": "to teach"
+    },
+    {
+      "id": 99,
+      "category_index": 24,
+      "part_of_speech": "verb",
+      "devanagari": "समझना",
+      "transliteration": "samajhnā",
+      "english": "to understand"
+    },
+    {
+      "id": 100,
+      "category_index": 25,
+      "part_of_speech": "verb",
+      "devanagari": "जानना",
+      "transliteration": "jānnā",
+      "english": "to know (a fact/person)"
+    },
+    {
+      "id": 101,
+      "category_index": 26,
+      "part_of_speech": "verb",
+      "devanagari": "सोचना",
+      "transliteration": "socnā",
+      "english": "to think"
+    },
+    {
+      "id": 102,
+      "category_index": 27,
+      "part_of_speech": "verb",
+      "devanagari": "मानना",
+      "transliteration": "mānnā",
+      "english": "to believe / accept / agree"
+    },
+    {
+      "id": 103,
+      "category_index": 28,
+      "part_of_speech": "verb",
+      "devanagari": "पूछना",
+      "transliteration": "pūchnā",
+      "english": "to ask"
+    },
+    {
+      "id": 104,
+      "category_index": 29,
+      "part_of_speech": "verb",
+      "devanagari": "बताना",
+      "transliteration": "batānā",
+      "english": "to tell / explain"
+    },
+    {
+      "id": 105,
+      "category_index": 30,
+      "part_of_speech": "verb",
+      "devanagari": "मिलना",
+      "transliteration": "milnā",
+      "english": "to meet / receive / be available"
+    },
+    {
+      "id": 106,
+      "category_index": 31,
+      "part_of_speech": "verb",
+      "devanagari": "चाहना",
+      "transliteration": "cāhnā",
+      "english": "to want"
+    },
+    {
+      "id": 107,
+      "category_index": 32,
+      "part_of_speech": "verb",
+      "devanagari": "पसंद करना",
+      "transliteration": "pasand karnā",
+      "english": "to like"
+    },
+    {
+      "id": 108,
+      "category_index": 33,
+      "part_of_speech": "verb",
+      "devanagari": "प्यार करना",
+      "transliteration": "pyār karnā",
+      "english": "to love"
+    },
+    {
+      "id": 109,
+      "category_index": 34,
+      "part_of_speech": "verb",
+      "devanagari": "लगना",
+      "transliteration": "lagnā",
+      "english": "to feel / seem / take (time)"
+    },
+    {
+      "id": 110,
+      "category_index": 35,
+      "part_of_speech": "verb",
+      "devanagari": "बनाना",
+      "transliteration": "banānā",
+      "english": "to make / build / cook"
+    },
+    {
+      "id": 111,
+      "category_index": 36,
+      "part_of_speech": "verb",
+      "devanagari": "बनना",
+      "transliteration": "bannā",
+      "english": "to become / be made"
+    },
+    {
+      "id": 112,
+      "category_index": 37,
+      "part_of_speech": "verb",
+      "devanagari": "खरीदना",
+      "transliteration": "kharīdnā",
+      "english": "to buy"
+    },
+    {
+      "id": 113,
+      "category_index": 38,
+      "part_of_speech": "verb",
+      "devanagari": "बेचना",
+      "transliteration": "becnā",
+      "english": "to sell"
+    },
+    {
+      "id": 114,
+      "category_index": 39,
+      "part_of_speech": "verb",
+      "devanagari": "खोलना",
+      "transliteration": "kholnā",
+      "english": "to open"
+    },
+    {
+      "id": 115,
+      "category_index": 40,
+      "part_of_speech": "verb",
+      "devanagari": "बंद करना",
+      "transliteration": "band karnā",
+      "english": "to close / turn off"
+    },
+    {
+      "id": 116,
+      "category_index": 41,
+      "part_of_speech": "verb",
+      "devanagari": "शुरू करना",
+      "transliteration": "śurū karnā",
+      "english": "to start"
+    },
+    {
+      "id": 117,
+      "category_index": 42,
+      "part_of_speech": "verb",
+      "devanagari": "ख़त्म करना",
+      "transliteration": "khatm karnā",
+      "english": "to finish"
+    },
+    {
+      "id": 118,
+      "category_index": 43,
+      "part_of_speech": "verb",
+      "devanagari": "लाना",
+      "transliteration": "lānā",
+      "english": "to bring"
+    },
+    {
+      "id": 119,
+      "category_index": 44,
+      "part_of_speech": "verb",
+      "devanagari": "ले जाना",
+      "transliteration": "le jānā",
+      "english": "to take away"
+    },
+    {
+      "id": 120,
+      "category_index": 45,
+      "part_of_speech": "verb",
+      "devanagari": "रखना",
+      "transliteration": "rakhnā",
+      "english": "to keep / put"
+    },
+    {
+      "id": 121,
+      "category_index": 46,
+      "part_of_speech": "verb",
+      "devanagari": "छोड़ना",
+      "transliteration": "choṛnā",
+      "english": "to leave / drop"
+    },
+    {
+      "id": 122,
+      "category_index": 47,
+      "part_of_speech": "verb",
+      "devanagari": "रुकना",
+      "transliteration": "ruknā",
+      "english": "to stop / wait"
+    },
+    {
+      "id": 123,
+      "category_index": 48,
+      "part_of_speech": "verb",
+      "devanagari": "इंतज़ार करना",
+      "transliteration": "intazār karnā",
+      "english": "to wait (for)"
+    },
+    {
+      "id": 124,
+      "category_index": 49,
+      "part_of_speech": "verb",
+      "devanagari": "भेजना",
+      "transliteration": "bhejnā",
+      "english": "to send"
+    },
+    {
+      "id": 125,
+      "category_index": 50,
+      "part_of_speech": "verb",
+      "devanagari": "बुलाना",
+      "transliteration": "bulānā",
+      "english": "to call / invite"
+    },
+    {
+      "id": 126,
+      "category_index": 51,
+      "part_of_speech": "verb",
+      "devanagari": "याद करना",
+      "transliteration": "yād karnā",
+      "english": "to remember / miss"
+    },
+    {
+      "id": 127,
+      "category_index": 52,
+      "part_of_speech": "verb",
+      "devanagari": "भूलना",
+      "transliteration": "bhūlnā",
+      "english": "to forget"
+    },
+    {
+      "id": 128,
+      "category_index": 53,
+      "part_of_speech": "verb",
+      "devanagari": "कोशिश करना",
+      "transliteration": "kośiś karnā",
+      "english": "to try"
+    },
+    {
+      "id": 129,
+      "category_index": 54,
+      "part_of_speech": "verb",
+      "devanagari": "मदद करना",
+      "transliteration": "madad karnā",
+      "english": "to help"
+    },
+    {
+      "id": 130,
+      "category_index": 55,
+      "part_of_speech": "verb",
+      "devanagari": "इस्तेमाल करना",
+      "transliteration": "istemāl karnā",
+      "english": "to use"
+    },
+    {
+      "id": 131,
+      "category_index": 56,
+      "part_of_speech": "verb",
+      "devanagari": "खेलना",
+      "transliteration": "khelnā",
+      "english": "to play"
+    },
+    {
+      "id": 132,
+      "category_index": 57,
+      "part_of_speech": "verb",
+      "devanagari": "हँसना",
+      "transliteration": "hãsnā",
+      "english": "to laugh"
+    },
+    {
+      "id": 133,
+      "category_index": 58,
+      "part_of_speech": "verb",
+      "devanagari": "रोना",
+      "transliteration": "ronā",
+      "english": "to cry"
+    },
+    {
+      "id": 134,
+      "category_index": 59,
+      "part_of_speech": "verb",
+      "devanagari": "नहाना",
+      "transliteration": "nahānā",
+      "english": "to bathe"
+    },
+    {
+      "id": 135,
+      "category_index": 60,
+      "part_of_speech": "verb",
+      "devanagari": "पहनना",
+      "transliteration": "pahannā",
+      "english": "to wear"
+    },
+    {
+      "id": 136,
+      "category_index": 61,
+      "part_of_speech": "verb",
+      "devanagari": "धोना",
+      "transliteration": "dhonā",
+      "english": "to wash"
+    },
+    {
+      "id": 137,
+      "category_index": 62,
+      "part_of_speech": "verb",
+      "devanagari": "साफ़ करना",
+      "transliteration": "sāf karnā",
+      "english": "to clean"
+    },
+    {
+      "id": 138,
+      "category_index": 63,
+      "part_of_speech": "verb",
+      "devanagari": "पहुँचना",
+      "transliteration": "pahũcnā",
+      "english": "to reach / arrive"
+    },
+    {
+      "id": 139,
+      "category_index": 64,
+      "part_of_speech": "verb",
+      "devanagari": "गिरना",
+      "transliteration": "girnā",
+      "english": "to fall"
+    },
+    {
+      "id": 140,
+      "category_index": 65,
+      "part_of_speech": "verb",
+      "devanagari": "सकना",
+      "transliteration": "saknā",
+      "english": "to be able to (can)"
+    },
+    {
+      "id": 141,
+      "category_index": 1,
+      "part_of_speech": "adjective",
+      "devanagari": "अच्छा",
+      "transliteration": "acchā",
+      "english": "good"
+    },
+    {
+      "id": 142,
+      "category_index": 2,
+      "part_of_speech": "adjective",
+      "devanagari": "बुरा",
+      "transliteration": "burā",
+      "english": "bad"
+    },
+    {
+      "id": 143,
+      "category_index": 3,
+      "part_of_speech": "adjective",
+      "devanagari": "बड़ा",
+      "transliteration": "baṛā",
+      "english": "big / older"
+    },
+    {
+      "id": 144,
+      "category_index": 4,
+      "part_of_speech": "adjective",
+      "devanagari": "छोटा",
+      "transliteration": "choṭā",
+      "english": "small / younger"
+    },
+    {
+      "id": 145,
+      "category_index": 5,
+      "part_of_speech": "adjective",
+      "devanagari": "लंबा",
+      "transliteration": "lambā",
+      "english": "long / tall"
+    },
+    {
+      "id": 146,
+      "category_index": 6,
+      "part_of_speech": "adjective",
+      "devanagari": "नया",
+      "transliteration": "nayā",
+      "english": "new"
+    },
+    {
+      "id": 147,
+      "category_index": 7,
+      "part_of_speech": "adjective",
+      "devanagari": "पुराना",
+      "transliteration": "purānā",
+      "english": "old (things)"
+    },
+    {
+      "id": 148,
+      "category_index": 8,
+      "part_of_speech": "adjective",
+      "devanagari": "बूढ़ा",
+      "transliteration": "būṛhā",
+      "english": "old (people)"
+    },
+    {
+      "id": 149,
+      "category_index": 9,
+      "part_of_speech": "adjective",
+      "devanagari": "जवान",
+      "transliteration": "javān",
+      "english": "young"
+    },
+    {
+      "id": 150,
+      "category_index": 10,
+      "part_of_speech": "adjective",
+      "devanagari": "गरम",
+      "transliteration": "garam",
+      "english": "hot / warm"
+    },
+    {
+      "id": 151,
+      "category_index": 11,
+      "part_of_speech": "adjective",
+      "devanagari": "ठंडा",
+      "transliteration": "ṭhaṇḍā",
+      "english": "cold"
+    },
+    {
+      "id": 152,
+      "category_index": 12,
+      "part_of_speech": "adjective",
+      "devanagari": "बहुत",
+      "transliteration": "bahut",
+      "english": "much / many / very"
+    },
+    {
+      "id": 153,
+      "category_index": 13,
+      "part_of_speech": "adjective",
+      "devanagari": "ज़्यादा",
+      "transliteration": "zyādā",
+      "english": "more / too much"
+    },
+    {
+      "id": 154,
+      "category_index": 14,
+      "part_of_speech": "adjective",
+      "devanagari": "कम",
+      "transliteration": "kam",
+      "english": "less / few"
+    },
+    {
+      "id": 155,
+      "category_index": 15,
+      "part_of_speech": "adjective",
+      "devanagari": "थोड़ा",
+      "transliteration": "thoṛā",
+      "english": "a little / some"
+    },
+    {
+      "id": 156,
+      "category_index": 16,
+      "part_of_speech": "adjective",
+      "devanagari": "पूरा",
+      "transliteration": "pūrā",
+      "english": "full / complete"
+    },
+    {
+      "id": 157,
+      "category_index": 17,
+      "part_of_speech": "adjective",
+      "devanagari": "आधा",
+      "transliteration": "ādhā",
+      "english": "half"
+    },
+    {
+      "id": 158,
+      "category_index": 18,
+      "part_of_speech": "adjective",
+      "devanagari": "खाली",
+      "transliteration": "khālī",
+      "english": "empty"
+    },
+    {
+      "id": 159,
+      "category_index": 19,
+      "part_of_speech": "adjective",
+      "devanagari": "साफ़",
+      "transliteration": "sāf",
+      "english": "clean / clear"
+    },
+    {
+      "id": 160,
+      "category_index": 20,
+      "part_of_speech": "adjective",
+      "devanagari": "गंदा",
+      "transliteration": "gandā",
+      "english": "dirty"
+    },
+    {
+      "id": 161,
+      "category_index": 21,
+      "part_of_speech": "adjective",
+      "devanagari": "आसान",
+      "transliteration": "āsān",
+      "english": "easy"
+    },
+    {
+      "id": 162,
+      "category_index": 22,
+      "part_of_speech": "adjective",
+      "devanagari": "मुश्किल",
+      "transliteration": "muśkil",
+      "english": "difficult"
+    },
+    {
+      "id": 163,
+      "category_index": 23,
+      "part_of_speech": "adjective",
+      "devanagari": "सही",
+      "transliteration": "sahī",
+      "english": "right / correct"
+    },
+    {
+      "id": 164,
+      "category_index": 24,
+      "part_of_speech": "adjective",
+      "devanagari": "ग़लत",
+      "transliteration": "ġalat",
+      "english": "wrong"
+    },
+    {
+      "id": 165,
+      "category_index": 25,
+      "part_of_speech": "adjective",
+      "devanagari": "ज़रूरी",
+      "transliteration": "zarūrī",
+      "english": "important / necessary"
+    },
+    {
+      "id": 166,
+      "category_index": 26,
+      "part_of_speech": "adjective",
+      "devanagari": "तैयार",
+      "transliteration": "taiyār",
+      "english": "ready"
+    },
+    {
+      "id": 167,
+      "category_index": 27,
+      "part_of_speech": "adjective",
+      "devanagari": "व्यस्त",
+      "transliteration": "vyast",
+      "english": "busy"
+    },
+    {
+      "id": 168,
+      "category_index": 28,
+      "part_of_speech": "adjective",
+      "devanagari": "ख़ुश",
+      "transliteration": "khuś",
+      "english": "happy"
+    },
+    {
+      "id": 169,
+      "category_index": 29,
+      "part_of_speech": "adjective",
+      "devanagari": "दुखी",
+      "transliteration": "dukhī",
+      "english": "sad"
+    },
+    {
+      "id": 170,
+      "category_index": 30,
+      "part_of_speech": "adjective",
+      "devanagari": "थका हुआ",
+      "transliteration": "thakā huā",
+      "english": "tired"
+    },
+    {
+      "id": 171,
+      "category_index": 31,
+      "part_of_speech": "adjective",
+      "devanagari": "बीमार",
+      "transliteration": "bīmār",
+      "english": "sick / ill"
+    },
+    {
+      "id": 172,
+      "category_index": 32,
+      "part_of_speech": "adjective",
+      "devanagari": "स्वस्थ",
+      "transliteration": "svasth",
+      "english": "healthy"
+    },
+    {
+      "id": 173,
+      "category_index": 33,
+      "part_of_speech": "adjective",
+      "devanagari": "ठीक",
+      "transliteration": "ṭhīk",
+      "english": "fine / okay"
+    },
+    {
+      "id": 174,
+      "category_index": 34,
+      "part_of_speech": "adjective",
+      "devanagari": "सुंदर",
+      "transliteration": "sundar",
+      "english": "beautiful"
+    },
+    {
+      "id": 175,
+      "category_index": 35,
+      "part_of_speech": "adjective",
+      "devanagari": "मीठा",
+      "transliteration": "mīṭhā",
+      "english": "sweet"
+    },
+    {
+      "id": 176,
+      "category_index": 36,
+      "part_of_speech": "adjective",
+      "devanagari": "तीखा",
+      "transliteration": "tīkhā",
+      "english": "spicy / sharp"
+    },
+    {
+      "id": 177,
+      "category_index": 37,
+      "part_of_speech": "adjective",
+      "devanagari": "स्वादिष्ट",
+      "transliteration": "svādiṣṭ",
+      "english": "delicious"
+    },
+    {
+      "id": 178,
+      "category_index": 38,
+      "part_of_speech": "adjective",
+      "devanagari": "महँगा",
+      "transliteration": "mahãgā",
+      "english": "expensive"
+    },
+    {
+      "id": 179,
+      "category_index": 39,
+      "part_of_speech": "adjective",
+      "devanagari": "सस्ता",
+      "transliteration": "sastā",
+      "english": "cheap"
+    },
+    {
+      "id": 180,
+      "category_index": 40,
+      "part_of_speech": "adjective",
+      "devanagari": "तेज़",
+      "transliteration": "tez",
+      "english": "fast / sharp / loud"
+    },
+    {
+      "id": 181,
+      "category_index": 41,
+      "part_of_speech": "adjective",
+      "devanagari": "धीमा",
+      "transliteration": "dhīmā",
+      "english": "slow / quiet"
+    },
+    {
+      "id": 182,
+      "category_index": 42,
+      "part_of_speech": "adjective",
+      "devanagari": "हल्का",
+      "transliteration": "halkā",
+      "english": "light (weight)"
+    },
+    {
+      "id": 183,
+      "category_index": 43,
+      "part_of_speech": "adjective",
+      "devanagari": "भारी",
+      "transliteration": "bhārī",
+      "english": "heavy"
+    },
+    {
+      "id": 184,
+      "category_index": 44,
+      "part_of_speech": "adjective",
+      "devanagari": "सीधा",
+      "transliteration": "sīdhā",
+      "english": "straight / direct"
+    },
+    {
+      "id": 185,
+      "category_index": 45,
+      "part_of_speech": "adjective",
+      "devanagari": "खुला",
+      "transliteration": "khulā",
+      "english": "open"
+    },
+    {
+      "id": 186,
+      "category_index": 46,
+      "part_of_speech": "adjective",
+      "devanagari": "बंद",
+      "transliteration": "band",
+      "english": "closed"
+    },
+    {
+      "id": 187,
+      "category_index": 47,
+      "part_of_speech": "adjective",
+      "devanagari": "अलग",
+      "transliteration": "alag",
+      "english": "different / separate"
+    },
+    {
+      "id": 188,
+      "category_index": 48,
+      "part_of_speech": "adjective",
+      "devanagari": "एक जैसा",
+      "transliteration": "ek jaisā",
+      "english": "same / similar"
+    },
+    {
+      "id": 189,
+      "category_index": 49,
+      "part_of_speech": "adjective",
+      "devanagari": "असली",
+      "transliteration": "aslī",
+      "english": "real / genuine"
+    },
+    {
+      "id": 190,
+      "category_index": 50,
+      "part_of_speech": "adjective",
+      "devanagari": "काला",
+      "transliteration": "kālā",
+      "english": "black"
+    },
+    {
+      "id": 191,
+      "category_index": 51,
+      "part_of_speech": "adjective",
+      "devanagari": "सफ़ेद",
+      "transliteration": "safed",
+      "english": "white"
+    },
+    {
+      "id": 192,
+      "category_index": 52,
+      "part_of_speech": "adjective",
+      "devanagari": "लाल",
+      "transliteration": "lāl",
+      "english": "red"
+    },
+    {
+      "id": 193,
+      "category_index": 53,
+      "part_of_speech": "adjective",
+      "devanagari": "नीला",
+      "transliteration": "nīlā",
+      "english": "blue"
+    },
+    {
+      "id": 194,
+      "category_index": 54,
+      "part_of_speech": "adjective",
+      "devanagari": "हरा",
+      "transliteration": "harā",
+      "english": "green"
+    },
+    {
+      "id": 195,
+      "category_index": 55,
+      "part_of_speech": "adjective",
+      "devanagari": "पीला",
+      "transliteration": "pīlā",
+      "english": "yellow"
+    },
+    {
+      "id": 196,
+      "category_index": 56,
+      "part_of_speech": "adjective",
+      "devanagari": "पहला",
+      "transliteration": "pahlā",
+      "english": "first"
+    },
+    {
+      "id": 197,
+      "category_index": 57,
+      "part_of_speech": "adjective",
+      "devanagari": "आखिरी",
+      "transliteration": "ākhirī",
+      "english": "last"
+    },
+    {
+      "id": 198,
+      "category_index": 58,
+      "part_of_speech": "adjective",
+      "devanagari": "अगला",
+      "transliteration": "aglā",
+      "english": "next"
+    },
+    {
+      "id": 199,
+      "category_index": 59,
+      "part_of_speech": "adjective",
+      "devanagari": "पिछला",
+      "transliteration": "pichlā",
+      "english": "previous / last"
+    },
+    {
+      "id": 200,
+      "category_index": 60,
+      "part_of_speech": "adjective",
+      "devanagari": "ख़राब",
+      "transliteration": "kharāb",
+      "english": "bad / broken / spoiled"
+    }
+  ]
+}

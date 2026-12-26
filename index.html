@@ -1,0 +1,1219 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      try {
+        var s = localStorage.getItem('shabda-color-scheme');
+        if (s === 'light' || s === 'dark') {
+          document.querySelector('meta[name="color-scheme"]').content = s;
+        }
+      } catch (e) {}
+    </script>
+    <meta name="theme-color" content="#FAF5EB" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#111622" media="(prefers-color-scheme: dark)" />
+    <meta
+      name="description"
+      content="Offline-first, accessible flashcard, speaking, script, and quiz app for the 200 most important daily conversation words in Hindi."
+    />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <link rel="apple-touch-icon" href="./icon-192.png" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <title>Quiz | Shabda — Hindi 200 Words</title>
+  </head>
+  <body x-data="shabdaApp" class="bg-canvas text-ink min-h-dvh flex flex-col">
+    <!-- Skip link for keyboard users -->
+    <a href="#main-heading" class="skip-link visually-hidden">Skip to main content</a>
+
+    <!-- Centralized polite live region for screen reader announcements -->
+    <div class="visually-hidden" aria-live="polite" aria-atomic="true" x-text="liveAnnouncement"></div>
+
+    <!-- Top header -->
+    <header class="sticky top-0 z-30 bg-surface/95 backdrop-blur border-b border-border-subtle safe-top">
+      <div class="heritage-stripe" aria-hidden="true"></div>
+      <div class="max-w-4xl mx-auto px-4 py-2.5 flex items-center justify-between gap-2">
+        <!-- Brand -->
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-saffron text-saffron-ink flex items-center justify-center shrink-0" aria-hidden="true">
+            <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3c2.2 3.2 4 5.8 4 8.5a4 4 0 1 1-8 0C8 8.8 9.8 6.2 12 3Z" />
+              <path d="M5 17c1.6-1 3.8-1.5 7-1.5s5.4.5 7 1.5l-1.5 3.5h-11L5 17Z" />
+            </svg>
+          </div>
+          <div class="min-w-0 leading-tight">
+            <p class="font-bold text-base tracking-tight text-ink truncate">
+              Shabda <span class="font-hindi font-semibold text-saffron" lang="hi">शब्द</span>
+            </p>
+            <p class="text-xs text-ink-muted truncate" x-text="todayReviewed + '/' + settings.dailyGoal + ' today · ' + masteredCount + '/' + words.length + ' mastered'"></p>
+          </div>
+        </div>
+
+        <!-- Desktop primary nav -->
+        <nav aria-label="Study modes" class="hidden md:flex items-center gap-1">
+          <button
+            type="button"
+            @click="switchView('quiz')"
+            :aria-current="view === 'quiz' ? 'page' : false"
+            class="px-3.5 py-2 rounded-lg text-sm font-semibold transition-colors flex items-center gap-1.5 cursor-pointer"
+            :class="view === 'quiz' ? 'bg-saffron text-saffron-ink' : 'text-ink hover:bg-surface-subtle'"
+          >
+            <svg class="icon-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.8 2.1c-.8.5-1.3 1.1-1.3 2"/><path d="M12 17h.01"/></svg>
+            <span>Quiz</span>
+          </button>
+          <button
+            type="button"
+            @click="switchView('flashcards')"
+            :aria-current="view === 'flashcards' ? 'page' : false"
+            class="px-3.5 py-2 rounded-lg text-sm font-semibold transition-colors flex items-center gap-1.5 cursor-pointer"
+            :class="view === 'flashcards' ? 'bg-saffron text-saffron-ink' : 'text-ink hover:bg-surface-subtle'"
+          >
+            <svg class="icon-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="14" height="14" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/></svg>
+            <span>Cards</span>
+          </button>
+          <button
+            type="button"
+            @click="switchView('typing')"
+            :aria-current="view === 'typing' ? 'page' : false"
+            class="px-3.5 py-2 rounded-lg text-sm font-semibold transition-colors flex items-center gap-1.5 cursor-pointer"
+            :class="view === 'typing' ? 'bg-saffron text-saffron-ink' : 'text-ink hover:bg-surface-subtle'"
+          >
+            <svg class="icon-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"/></svg>
+            <span>Type</span>
+          </button>
+          <button
+            type="button"
+            @click="switchView('words')"
+            :aria-current="view === 'words' ? 'page' : false"
+            class="px-3.5 py-2 rounded-lg text-sm font-semibold transition-colors flex items-center gap-1.5 cursor-pointer"
+            :class="view === 'words' ? 'bg-saffron text-saffron-ink' : 'text-ink hover:bg-surface-subtle'"
+          >
+            <svg class="icon-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+            <span>Words</span>
+          </button>
+        </nav>
+
+        <!-- Utility buttons -->
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            @click="toggleQuickTheme()"
+            class="inline-flex items-center justify-center rounded-lg border border-border-control bg-surface hover:bg-surface-subtle text-ink px-2.5 cursor-pointer"
+            :aria-label="isCurrentlyDark ? 'Switch to light theme' : 'Switch to dark theme'"
+          >
+            <svg x-show="isCurrentlyDark" x-cloak class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+            </svg>
+            <svg x-show="!isCurrentlyDark" class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/>
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            @click="openDialog('settings-dialog')"
+            class="inline-flex items-center justify-center gap-1.5 rounded-lg border border-border-control bg-surface hover:bg-surface-subtle text-ink px-2.5 text-sm font-semibold cursor-pointer"
+            aria-label="Open progress and settings"
+          >
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>
+            </svg>
+            <span class="hidden sm:inline">Settings</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 w-full max-w-3xl mx-auto px-4 pt-5 main-content-pad">
+      <!-- Category filter strip shared by study views -->
+      <div x-show="view !== 'words'" class="mb-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h1 id="main-heading" tabindex="-1" class="text-2xl font-bold tracking-tight text-ink">
+            <span x-show="view === 'quiz'">Multiple Choice Quiz</span>
+            <span x-show="view === 'flashcards'" x-cloak>Flashcards</span>
+            <span x-show="view === 'typing'" x-cloak>Typing &amp; Script Test</span>
+          </h1>
+          <span
+            class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full bg-gold-bg text-gold-ink border border-gold-border"
+          >
+            <svg class="icon-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2c1.5 4 5 5.5 5 10a5 5 0 0 1-10 0c0-2.5 1.5-4.5 2-6 1 1.5 2 2 2.5 3 .5-2.5.5-5 .5-7Z"/></svg>
+            <span x-text="stats.currentStreak + ' streak'"></span>
+          </span>
+        </div>
+
+        <div role="group" aria-label="Filter vocabulary category" class="flex flex-wrap gap-2">
+          <button
+            type="button"
+            @click="setCategoryFilter('all')"
+            :aria-pressed="settings.categoryFilter === 'all'"
+            class="px-3.5 py-1.5 rounded-full text-sm font-semibold border transition-colors cursor-pointer"
+            :class="settings.categoryFilter === 'all' ? 'bg-peacock text-peacock-ink border-peacock' : 'bg-surface text-ink border-border-control hover:bg-surface-subtle'"
+          >
+            All (<span x-text="words.length"></span>)
+          </button>
+          <button
+            type="button"
+            @click="setCategoryFilter('noun')"
+            :aria-pressed="settings.categoryFilter === 'noun'"
+            class="px-3.5 py-1.5 rounded-full text-sm font-semibold border transition-colors cursor-pointer"
+            :class="settings.categoryFilter === 'noun' ? 'bg-peacock text-peacock-ink border-peacock' : 'bg-surface text-ink border-border-control hover:bg-surface-subtle'"
+          >
+            Nouns (<span x-text="nounCount"></span>)
+          </button>
+          <button
+            type="button"
+            @click="setCategoryFilter('verb')"
+            :aria-pressed="settings.categoryFilter === 'verb'"
+            class="px-3.5 py-1.5 rounded-full text-sm font-semibold border transition-colors cursor-pointer"
+            :class="settings.categoryFilter === 'verb' ? 'bg-peacock text-peacock-ink border-peacock' : 'bg-surface text-ink border-border-control hover:bg-surface-subtle'"
+          >
+            Verbs (<span x-text="verbCount"></span>)
+          </button>
+          <button
+            type="button"
+            @click="setCategoryFilter('adjective')"
+            :aria-pressed="settings.categoryFilter === 'adjective'"
+            class="px-3.5 py-1.5 rounded-full text-sm font-semibold border transition-colors cursor-pointer"
+            :class="settings.categoryFilter === 'adjective' ? 'bg-peacock text-peacock-ink border-peacock' : 'bg-surface text-ink border-border-control hover:bg-surface-subtle'"
+          >
+            Adjectives (<span x-text="adjectiveCount"></span>)
+          </button>
+          <button
+            type="button"
+            @click="setCategoryFilter('review')"
+            :aria-pressed="settings.categoryFilter === 'review'"
+            class="px-3.5 py-1.5 rounded-full text-sm font-semibold border transition-colors cursor-pointer"
+            :class="settings.categoryFilter === 'review' ? 'bg-peacock text-peacock-ink border-peacock' : 'bg-surface text-ink border-border-control hover:bg-surface-subtle'"
+          >
+            Review (<span x-text="dueCount"></span>)
+          </button>
+        </div>
+      </div>
+
+      <!-- ================================================================ -->
+      <!-- VIEW 1: MULTIPLE CHOICE QUIZ                                     -->
+      <!-- ================================================================ -->
+      <section x-show="view === 'quiz'" aria-label="Multiple choice quiz">
+        <!-- Controls row -->
+        <div class="flex flex-wrap items-center justify-between gap-2.5 mb-4">
+          <div class="flex items-center gap-2">
+            <label for="quiz-direction-select" class="text-sm font-semibold text-ink-muted">Prompt</label>
+            <select
+              id="quiz-direction-select"
+              x-model="settings.quizDirection"
+              @change="setQuizDirection(settings.quizDirection)"
+              class="rounded-lg border border-border-control bg-surface text-ink px-3 py-1.5 text-sm font-medium"
+            >
+              <option value="hi-to-en">Hindi → English</option>
+              <option value="en-to-hi">English → Hindi script</option>
+              <option value="hi-to-tr">Script → Transliteration</option>
+              <option value="mixed">Mixed (all 3)</option>
+            </select>
+          </div>
+
+          <button
+            type="button"
+            @click="toggleTransliteration()"
+            :aria-pressed="settings.showTransliteration"
+            class="px-3 py-1.5 rounded-lg border text-sm font-semibold cursor-pointer inline-flex items-center gap-1.5"
+            :class="settings.showTransliteration ? 'bg-peacock-soft text-peacock-soft-ink border-peacock' : 'bg-surface text-ink border-border-control'"
+          >
+            <span x-text="settings.showTransliteration ? 'Roman hint: On' : 'Roman hint: Off'"></span>
+          </button>
+        </div>
+
+        <!-- Active quiz question -->
+        <template x-if="currentQuiz">
+          <article class="card-surface rounded-2xl p-5 sm:p-6">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="text-sm font-semibold text-ink-muted" x-text="'Question ' + (quizIndex + 1) + ' of ' + quizQuestions.length"></span>
+              <span class="text-xs font-semibold uppercase tracking-wide px-2.5 py-0.5 rounded-full bg-surface-subtle text-ink border border-border-subtle" x-text="currentQuiz.word.part_of_speech"></span>
+            </div>
+
+            <progress
+              class="study-progress mb-5"
+              :value="quizIndex + (quizAnswered ? 1 : 0)"
+              :max="quizQuestions.length"
+              aria-label="Quiz session progress"
+            ></progress>
+
+            <!-- Prompt display -->
+            <div class="text-center py-4 sm:py-6">
+              <p class="text-xs font-semibold uppercase tracking-wider text-ink-muted mb-2">
+                <span x-show="currentQuiz.direction === 'hi-to-en'">What does this Hindi word mean?</span>
+                <span x-show="currentQuiz.direction === 'en-to-hi'">Choose the Hindi script for:</span>
+                <span x-show="currentQuiz.direction === 'hi-to-tr'">How is this Devanagari word read?</span>
+              </p>
+
+              <!-- Devanagari prompt -->
+              <template x-if="currentQuiz.direction !== 'en-to-hi'">
+                <div>
+                  <p class="font-hindi text-5xl sm:text-6xl font-bold text-ink my-2" lang="hi" x-text="currentQuiz.word.devanagari"></p>
+                  <p
+                    x-show="settings.showTransliteration && currentQuiz.direction === 'hi-to-en'"
+                    class="text-lg font-medium text-ink-muted mt-1"
+                    x-text="currentQuiz.word.transliteration"
+                  ></p>
+                </div>
+              </template>
+
+              <!-- English prompt -->
+              <template x-if="currentQuiz.direction === 'en-to-hi'">
+                <p class="text-3xl sm:text-4xl font-bold text-ink my-3" x-text="currentQuiz.word.english"></p>
+              </template>
+
+              <!-- Audio buttons when Hindi word is visible or after answering -->
+              <div
+                x-show="speechAvailable && (currentQuiz.direction !== 'en-to-hi' || quizAnswered)"
+                class="flex flex-wrap justify-center gap-2 mt-4"
+              >
+                <button
+                  type="button"
+                  @click="speak(currentQuiz.word.devanagari)"
+                  class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-border-control bg-surface-subtle hover:bg-saffron-soft text-ink text-sm font-semibold cursor-pointer"
+                >
+                  <svg class="icon-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a9 9 0 0 1 0 14"/></svg>
+                  <span>Listen</span>
+                </button>
+                <button
+                  type="button"
+                  @click="speakSlow(currentQuiz.word.devanagari)"
+                  class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-border-control bg-surface-subtle hover:bg-saffron-soft text-ink text-sm font-semibold cursor-pointer"
+                >
+                  <svg class="icon-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                  <span>Slow</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Choices -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2" role="group" aria-label="Answer choices">
+              <template x-for="(choice, idx) in currentQuiz.choices" :key="choice.id">
+                <button
+                  type="button"
+                  @click="answerQuiz(choice.id)"
+                  :disabled="quizAnswered"
+                  class="w-full text-left px-4 py-3.5 rounded-xl border-2 transition-colors flex items-center justify-between gap-3 cursor-pointer disabled:cursor-default"
+                  :class="
+                    !quizAnswered
+                      ? 'bg-surface border-border-control hover:bg-surface-subtle text-ink'
+                      : choice.id === currentQuiz.word.id
+                        ? 'bg-correct-bg border-correct text-correct-ink font-semibold'
+                        : choice.id === quizSelectedId
+                          ? 'bg-incorrect-bg border-incorrect text-incorrect-ink'
+                          : 'bg-surface-subtle border-border-subtle text-ink-muted opacity-80'
+                  "
+                >
+                  <div class="flex items-center gap-3 min-w-0">
+                    <span class="w-7 h-7 rounded-md border border-current/40 flex items-center justify-center text-xs font-bold shrink-0" aria-hidden="true" x-text="idx + 1"></span>
+                    <div class="min-w-0">
+                      <span
+                        x-show="currentQuiz.direction === 'hi-to-en'"
+                        class="block text-base font-medium"
+                        x-text="choice.english"
+                      ></span>
+                      <span
+                        x-show="currentQuiz.direction === 'en-to-hi'"
+                        class="block font-hindi text-2xl font-semibold"
+                        lang="hi"
+                        x-text="choice.devanagari"
+                      ></span>
+                      <span
+                        x-show="currentQuiz.direction === 'en-to-hi' && (settings.showTransliteration || quizAnswered)"
+                        class="block text-xs opacity-90"
+                        x-text="choice.transliteration"
+                      ></span>
+                      <span
+                        x-show="currentQuiz.direction === 'hi-to-tr'"
+                        class="block text-lg font-medium"
+                        x-text="choice.transliteration"
+                      ></span>
+                    </div>
+                  </div>
+                  <!-- Non-color icon state indicator -->
+                  <span x-show="quizAnswered && choice.id === currentQuiz.word.id" class="shrink-0" aria-label="Correct answer">
+                    <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>
+                  </span>
+                  <span x-show="quizAnswered && choice.id === quizSelectedId && choice.id !== currentQuiz.word.id" class="shrink-0" aria-label="Your incorrect choice">
+                    <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                  </span>
+                </button>
+              </template>
+            </div>
+
+            <!-- Instant Feedback + Spoken Sentence Context -->
+            <div
+              x-show="quizAnswered"
+              x-cloak
+              class="mt-5 rounded-xl p-4 border-2"
+              :class="quizCorrect ? 'bg-correct-bg border-correct text-correct-ink' : 'bg-incorrect-bg border-incorrect text-incorrect-ink'"
+            >
+              <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                  <p class="font-bold text-base flex items-center gap-1.5">
+                    <span x-text="quizCorrect ? 'Correct!' : 'Not quite'"></span>
+                  </p>
+                  <p class="text-sm mt-1">
+                    <span class="font-hindi text-lg font-semibold" lang="hi" x-text="currentQuiz.word.devanagari"></span>
+                    <span x-text="' · ' + currentQuiz.word.transliteration + ' — ' + currentQuiz.word.english"></span>
+                  </p>
+                </div>
+              </div>
+
+              <!-- Example sentence in context -->
+              <template x-if="sentenceFor(currentQuiz.word.id)">
+                <div class="mt-3 pt-3 border-t border-current/25 text-ink">
+                  <p class="text-xs font-semibold uppercase tracking-wide text-ink-muted mb-1">In a sentence</p>
+                  <p class="font-hindi text-lg font-semibold text-ink" lang="hi" x-text="sentenceFor(currentQuiz.word.id).devanagari"></p>
+                  <p class="text-sm text-ink-muted" x-text="sentenceFor(currentQuiz.word.id).transliteration"></p>
+                  <p class="text-sm font-medium text-ink mt-0.5" x-text="sentenceFor(currentQuiz.word.id).english"></p>
+                  <p class="text-[11px] text-ink-muted mt-1">
+                    <template x-if="sentenceFor(currentQuiz.word.id).url">
+                      <a :href="sentenceFor(currentQuiz.word.id).url" target="_blank" rel="noopener noreferrer" class="underline hover:text-ink" x-text="sentenceAttribution(currentQuiz.word.id)"></a>
+                    </template>
+                    <template x-if="!sentenceFor(currentQuiz.word.id).url">
+                      <span x-text="sentenceAttribution(currentQuiz.word.id)"></span>
+                    </template>
+                  </p>
+                  <div class="flex flex-wrap gap-2 mt-3">
+                    <button
+                      x-show="speechAvailable"
+                      type="button"
+                      @click="speak(sentenceFor(currentQuiz.word.id).devanagari)"
+                      class="px-3 py-1.5 rounded-lg border border-border-control bg-surface text-ink text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5"
+                    >
+                      <svg class="icon-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>
+                      <span>Hear sentence</span>
+                    </button>
+                    <button
+                      x-show="speechAvailable"
+                      type="button"
+                      @click="speakSlow(sentenceFor(currentQuiz.word.id).devanagari)"
+                      class="px-3 py-1.5 rounded-lg border border-border-control bg-surface text-ink text-xs font-semibold cursor-pointer"
+                    >
+                      Slow
+                    </button>
+                    <button
+                      type="button"
+                      @click="practiceSpeaking(currentQuiz.word.devanagari, 'quiz-word')"
+                      class="px-3 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5"
+                      :class="isListening && listeningTargetKey === 'quiz-word' ? 'bg-incorrect text-white border-incorrect' : 'bg-surface border-border-control text-ink'"
+                    >
+                      <svg class="icon-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg>
+                      <span x-text="isListening && listeningTargetKey === 'quiz-word' ? 'Stop listening' : 'Say word'"></span>
+                    </button>
+                  </div>
+                  <p x-show="spokenFeedback" class="text-xs font-semibold mt-2 text-ink" x-text="spokenFeedback?.feedback"></p>
+                  <p x-show="spokenError" class="text-xs font-semibold mt-2 text-incorrect-ink" x-text="spokenError"></p>
+                </div>
+              </template>
+
+              <button
+                type="button"
+                @click="nextQuizQuestion()"
+                class="mt-4 w-full sm:w-auto px-6 py-2.5 rounded-xl bg-saffron hover:bg-saffron-hover text-saffron-ink font-bold text-sm cursor-pointer"
+              >
+                <span x-text="quizIndex + 1 >= quizQuestions.length ? 'Finish session' : 'Next question →'"></span>
+              </button>
+            </div>
+          </article>
+        </template>
+
+        <!-- Quiz session summary -->
+        <template x-if="!currentQuiz && quizSummary">
+          <div class="card-surface rounded-2xl p-6 text-center">
+            <h2 class="text-2xl font-bold text-ink">Session Complete!</h2>
+            <p class="text-lg text-ink-muted mt-2">
+              You scored <strong class="text-ink" x-text="quizSummary.correct + ' / ' + quizSummary.answered"></strong>
+              (<span x-text="quizSummary.answered ? Math.round((quizSummary.correct / quizSummary.answered) * 100) : 0"></span>%).
+            </p>
+            <div class="flex flex-wrap justify-center gap-3 mt-5">
+              <button
+                x-show="quizSummary.missed.length > 0"
+                type="button"
+                @click="retryMissedQuiz()"
+                class="px-5 py-2.5 rounded-xl bg-peacock text-peacock-ink font-bold text-sm cursor-pointer"
+              >
+                Practice missed (<span x-text="quizSummary.missed.length"></span>)
+              </button>
+              <button
+                type="button"
+                @click="startQuizSession()"
+                class="px-5 py-2.5 rounded-xl bg-saffron hover:bg-saffron-hover text-saffron-ink font-bold text-sm cursor-pointer"
+              >
+                Start new quiz
+              </button>
+            </div>
+          </div>
+        </template>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- VIEW 2: FLASHCARDS (Spaced Repetition + Speaking)                -->
+      <!-- ================================================================ -->
+      <section x-show="view === 'flashcards'" x-cloak aria-label="Spaced repetition flashcards">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <span class="text-sm font-semibold text-ink-muted" x-show="currentFlash" x-text="'Card ' + (flashIndex + 1) + ' of ' + flashQueue.length"></span>
+          <button
+            type="button"
+            @click="toggleTransliteration()"
+            :aria-pressed="settings.showTransliteration"
+            class="px-3 py-1.5 rounded-lg border text-sm font-semibold cursor-pointer"
+            :class="settings.showTransliteration ? 'bg-peacock-soft text-peacock-soft-ink border-peacock' : 'bg-surface text-ink border-border-control'"
+          >
+            <span x-text="settings.showTransliteration ? 'Roman hint: On' : 'Roman hint: Off'"></span>
+          </button>
+        </div>
+
+        <template x-if="currentFlash">
+          <article class="card-surface rounded-2xl p-5 sm:p-6 flashcard-panel">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="text-xs font-semibold uppercase tracking-wide px-2.5 py-0.5 rounded-full bg-surface-subtle text-ink border border-border-subtle" x-text="currentFlash.part_of_speech"></span>
+              <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-gold-bg text-gold-ink border border-gold-border" x-text="masteryLabel(currentFlash.id)"></span>
+            </div>
+
+            <div class="text-center py-6">
+              <p class="font-hindi text-5xl sm:text-6xl font-bold text-ink" lang="hi" x-text="currentFlash.devanagari"></p>
+              <p
+                x-show="settings.showTransliteration || flashRevealed"
+                class="text-lg font-medium text-ink-muted mt-2"
+                x-text="currentFlash.transliteration"
+              ></p>
+
+              <!-- Listen + Speak row -->
+              <div class="flex flex-wrap justify-center gap-2 mt-4">
+                <button
+                  x-show="speechAvailable"
+                  type="button"
+                  @click="speak(currentFlash.devanagari)"
+                  class="px-3.5 py-2 rounded-lg border border-border-control bg-surface-subtle hover:bg-saffron-soft text-ink text-sm font-semibold cursor-pointer inline-flex items-center gap-1.5"
+                >
+                  <svg class="icon-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>
+                  <span>Listen</span>
+                </button>
+                <button
+                  x-show="speechAvailable"
+                  type="button"
+                  @click="speakSlow(currentFlash.devanagari)"
+                  class="px-3.5 py-2 rounded-lg border border-border-control bg-surface-subtle hover:bg-saffron-soft text-ink text-sm font-semibold cursor-pointer"
+                >
+                  Slow
+                </button>
+                <button
+                  type="button"
+                  @click="practiceSpeaking(currentFlash.devanagari, 'flash-word')"
+                  class="px-3.5 py-2 rounded-lg border text-sm font-semibold cursor-pointer inline-flex items-center gap-1.5"
+                  :class="isListening && listeningTargetKey === 'flash-word' ? 'bg-incorrect text-white border-incorrect' : 'bg-surface-subtle border-border-control text-ink hover:bg-saffron-soft'"
+                >
+                  <svg class="icon-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg>
+                  <span x-text="isListening && listeningTargetKey === 'flash-word' ? 'Stop' : 'Speak'"></span>
+                </button>
+              </div>
+              <p x-show="spokenFeedback" class="text-sm font-semibold mt-2.5" :class="spokenFeedback?.matched ? 'text-correct-ink' : 'text-ink-muted'" x-text="spokenFeedback?.feedback"></p>
+              <p x-show="spokenError" class="text-sm font-semibold mt-2.5 text-incorrect-ink" x-text="spokenError"></p>
+            </div>
+
+            <!-- Reveal answer area -->
+            <div x-show="!flashRevealed" class="pt-3 border-t border-border-subtle">
+              <button
+                type="button"
+                @click="toggleFlashReveal()"
+                class="w-full py-3.5 rounded-xl bg-saffron hover:bg-saffron-hover text-saffron-ink font-bold text-base cursor-pointer"
+              >
+                Show meaning &amp; sentence
+              </button>
+            </div>
+
+            <div x-show="flashRevealed" x-cloak class="pt-4 border-t border-border-subtle space-y-4">
+              <div class="text-center">
+                <p class="text-xs font-semibold uppercase tracking-wide text-ink-muted">English meaning</p>
+                <p class="text-2xl font-bold text-ink mt-1" x-text="currentFlash.english"></p>
+              </div>
+
+              <template x-if="sentenceFor(currentFlash.id)">
+                <div class="rounded-xl bg-surface-subtle border border-border-subtle p-4">
+                  <p class="text-xs font-semibold uppercase tracking-wide text-ink-muted mb-1">Example sentence</p>
+                  <p class="font-hindi text-xl font-semibold text-ink" lang="hi" x-text="sentenceFor(currentFlash.id).devanagari"></p>
+                  <p class="text-sm text-ink-muted mt-0.5" x-text="sentenceFor(currentFlash.id).transliteration"></p>
+                  <p class="text-sm font-medium text-ink mt-1" x-text="sentenceFor(currentFlash.id).english"></p>
+                  <p class="text-[11px] text-ink-muted mt-1">
+                    <template x-if="sentenceFor(currentFlash.id).url">
+                      <a :href="sentenceFor(currentFlash.id).url" target="_blank" rel="noopener noreferrer" class="underline hover:text-ink" x-text="sentenceAttribution(currentFlash.id)"></a>
+                    </template>
+                    <template x-if="!sentenceFor(currentFlash.id).url">
+                      <span x-text="sentenceAttribution(currentFlash.id)"></span>
+                    </template>
+                  </p>
+                  <div class="flex flex-wrap gap-2 mt-3" x-show="speechAvailable">
+                    <button
+                      type="button"
+                      @click="speak(sentenceFor(currentFlash.id).devanagari)"
+                      class="px-3 py-1.5 rounded-lg border border-border-control bg-surface text-ink text-xs font-semibold cursor-pointer"
+                    >
+                      Play sentence
+                    </button>
+                    <button
+                      type="button"
+                      @click="speakSlow(sentenceFor(currentFlash.id).devanagari)"
+                      class="px-3 py-1.5 rounded-lg border border-border-control bg-surface text-ink text-xs font-semibold cursor-pointer"
+                    >
+                      Play slow
+                    </button>
+                    <button
+                      type="button"
+                      @click="practiceSpeaking(sentenceFor(currentFlash.id).devanagari, 'flash-sentence')"
+                      class="px-3 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer"
+                      :class="isListening && listeningTargetKey === 'flash-sentence' ? 'bg-incorrect text-white border-incorrect' : 'bg-surface border-border-control text-ink'"
+                    >
+                      <span x-text="isListening && listeningTargetKey === 'flash-sentence' ? 'Stop' : 'Shadow sentence'"></span>
+                    </button>
+                  </div>
+                </div>
+              </template>
+
+              <div class="grid grid-cols-2 gap-3">
+                <button
+                  type="button"
+                  @click="rateFlashcard(false)"
+                  class="py-3 rounded-xl border-2 border-incorrect bg-incorrect-bg text-incorrect-ink font-bold text-sm cursor-pointer inline-flex items-center justify-center gap-1.5"
+                >
+                  <svg class="icon-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                  <span>Still learning</span>
+                </button>
+                <button
+                  type="button"
+                  @click="rateFlashcard(true)"
+                  class="py-3 rounded-xl border-2 border-correct bg-correct-bg text-correct-ink font-bold text-sm cursor-pointer inline-flex items-center justify-center gap-1.5"
+                >
+                  <svg class="icon-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>
+                  <span>Got it</span>
+                </button>
+              </div>
+            </div>
+          </article>
+        </template>
+
+        <template x-if="!currentFlash && flashSummary">
+          <div class="card-surface rounded-2xl p-6 text-center">
+            <h2 class="text-2xl font-bold text-ink">Deck Complete!</h2>
+            <p class="text-lg text-ink-muted mt-2">
+              You knew <strong class="text-ink" x-text="flashSummary.correct + ' / ' + flashSummary.answered"></strong> cards.
+            </p>
+            <div class="flex flex-wrap justify-center gap-3 mt-5">
+              <button
+                x-show="flashSummary.missed.length > 0"
+                type="button"
+                @click="retryMissedFlash()"
+                class="px-5 py-2.5 rounded-xl bg-peacock text-peacock-ink font-bold text-sm cursor-pointer"
+              >
+                Review missed (<span x-text="flashSummary.missed.length"></span>)
+              </button>
+              <button
+                type="button"
+                @click="startFlashSession()"
+                class="px-5 py-2.5 rounded-xl bg-saffron hover:bg-saffron-hover text-saffron-ink font-bold text-sm cursor-pointer"
+              >
+                New deck
+              </button>
+            </div>
+          </div>
+        </template>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- VIEW 3: TYPING & DEVANAGARI SCRIPT TEST                          -->
+      <!-- ================================================================ -->
+      <section x-show="view === 'typing'" x-cloak aria-label="Typing and Devanagari script test">
+        <div class="flex flex-wrap items-center justify-between gap-2.5 mb-4">
+          <div class="flex items-center gap-2">
+            <label for="typing-direction-select" class="text-sm font-semibold text-ink-muted">Mode</label>
+            <select
+              id="typing-direction-select"
+              x-model="settings.typingDirection"
+              @change="setTypingDirection(settings.typingDirection)"
+              class="rounded-lg border border-border-control bg-surface text-ink px-3 py-1.5 text-sm font-medium"
+            >
+              <option value="hi-to-en">Hindi → Type English</option>
+              <option value="hi-to-tr">Script → Type Transliteration</option>
+              <option value="en-to-hi-script">English → Type Devanagari Script</option>
+              <option value="en-to-tr">English → Type Transliteration</option>
+            </select>
+          </div>
+
+          <button
+            x-show="settings.typingDirection === 'en-to-hi-script'"
+            type="button"
+            @click="typingShowTiles = !typingShowTiles"
+            :aria-pressed="typingShowTiles"
+            class="px-3 py-1.5 rounded-lg border text-sm font-semibold cursor-pointer"
+            :class="typingShowTiles ? 'bg-peacock-soft text-peacock-soft-ink border-peacock' : 'bg-surface text-ink border-border-control'"
+          >
+            <span x-text="typingShowTiles ? 'Script tiles: On' : 'Script tiles: Off'"></span>
+          </button>
+        </div>
+
+        <template x-if="currentTyping">
+          <article class="card-surface rounded-2xl p-5 sm:p-6">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="text-sm font-semibold text-ink-muted" x-text="'Word ' + (typingIndex + 1) + ' of ' + typingQueue.length"></span>
+              <span class="text-xs font-semibold uppercase tracking-wide px-2.5 py-0.5 rounded-full bg-surface-subtle text-ink border border-border-subtle" x-text="currentTyping.part_of_speech"></span>
+            </div>
+
+            <progress
+              class="study-progress mb-5"
+              :value="typingIndex + (typingResult ? 1 : 0)"
+              :max="typingQueue.length"
+              aria-label="Typing session progress"
+            ></progress>
+
+            <div class="text-center py-4">
+              <p class="text-xs font-semibold uppercase tracking-wider text-ink-muted mb-2">
+                <span x-show="settings.typingDirection === 'hi-to-en'">Type the English meaning</span>
+                <span x-show="settings.typingDirection === 'hi-to-tr'">Read the script and type the transliteration</span>
+                <span x-show="settings.typingDirection === 'en-to-hi-script'">Write this word in Devanagari script</span>
+                <span x-show="settings.typingDirection === 'en-to-tr'">Type the Hindi transliteration</span>
+              </p>
+
+              <template x-if="settings.typingDirection === 'hi-to-en' || settings.typingDirection === 'hi-to-tr'">
+                <p class="font-hindi text-5xl sm:text-6xl font-bold text-ink my-2" lang="hi" x-text="currentTyping.devanagari"></p>
+              </template>
+              <template x-if="settings.typingDirection === 'en-to-hi-script' || settings.typingDirection === 'en-to-tr'">
+                <p class="text-3xl sm:text-4xl font-bold text-ink my-3" x-text="currentTyping.english"></p>
+              </template>
+
+              <div x-show="speechAvailable && (settings.typingDirection !== 'en-to-hi-script' || typingResult)" class="flex justify-center gap-2 mt-3">
+                <button
+                  type="button"
+                  @click="speak(currentTyping.devanagari)"
+                  class="px-3.5 py-1.5 rounded-lg border border-border-control bg-surface-subtle text-ink text-sm font-semibold cursor-pointer"
+                >
+                  Listen
+                </button>
+                <button
+                  type="button"
+                  @click="speakSlow(currentTyping.devanagari)"
+                  class="px-3.5 py-1.5 rounded-lg border border-border-control bg-surface-subtle text-ink text-sm font-semibold cursor-pointer"
+                >
+                  Slow
+                </button>
+              </div>
+            </div>
+
+            <form @submit.prevent="submitTypingAnswer()" class="mt-2 space-y-3">
+              <div>
+                <label for="typing-answer-input" class="block text-sm font-semibold text-ink mb-1.5">
+                  <span x-show="settings.typingDirection === 'hi-to-en'">Your English answer</span>
+                  <span x-show="settings.typingDirection === 'hi-to-tr' || settings.typingDirection === 'en-to-tr'">Your transliteration (accents optional)</span>
+                  <span x-show="settings.typingDirection === 'en-to-hi-script'">Your Devanagari answer</span>
+                </label>
+                <input
+                  id="typing-answer-input"
+                  type="text"
+                  x-model="typingInput"
+                  :disabled="Boolean(typingResult)"
+                  :lang="settings.typingDirection === 'en-to-hi-script' ? 'hi' : 'en'"
+                  :class="settings.typingDirection === 'en-to-hi-script' ? 'font-hindi text-2xl' : 'text-lg'"
+                  class="w-full rounded-xl border-2 border-border-control bg-surface text-ink px-4 py-3"
+                  autocomplete="off"
+                  autocapitalize="off"
+                  spellcheck="false"
+                  aria-describedby="typing-helper-hint"
+                />
+                <p id="typing-helper-hint" class="text-xs text-ink-muted mt-1.5">
+                  <span x-show="settings.typingDirection === 'hi-to-en'">Tip: For words with multiple meanings, any single meaning is accepted.</span>
+                  <span x-show="settings.typingDirection === 'hi-to-tr' || settings.typingDirection === 'en-to-tr'">Tip: Plain letters work too (for example, "admi" matches "ādmī").</span>
+                  <span x-show="settings.typingDirection === 'en-to-hi-script'">Tip: Use your Hindi keyboard, or turn on Script tiles to build the word by syllable.</span>
+                </p>
+              </div>
+
+              <!-- Optional Devanagari akshara tile builder -->
+              <div
+                x-show="settings.typingDirection === 'en-to-hi-script' && typingShowTiles && !typingResult"
+                x-cloak
+                class="rounded-xl bg-surface-subtle border border-border-subtle p-3"
+              >
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <p class="text-xs font-semibold text-ink-muted">Tap Devanagari syllables (aksharas) to build the word</p>
+                  <div class="flex gap-1.5">
+                    <button type="button" @click="backspaceTypingTile()" class="px-2.5 py-1 rounded-md border border-border-control bg-surface text-xs font-semibold text-ink cursor-pointer">Undo</button>
+                    <button type="button" @click="clearTypingInput()" class="px-2.5 py-1 rounded-md border border-border-control bg-surface text-xs font-semibold text-ink cursor-pointer">Clear</button>
+                  </div>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  <template x-for="(tile, idx) in typingTiles" :key="tile + '-' + idx">
+                    <button
+                      type="button"
+                      @click="appendTile(tile)"
+                      class="font-hindi text-2xl font-semibold px-4 py-2 rounded-lg border-2 border-border-control bg-surface hover:bg-saffron-soft text-ink cursor-pointer"
+                      lang="hi"
+                      x-text="tile"
+                    ></button>
+                  </template>
+                </div>
+              </div>
+
+              <div x-show="typingShowHint && !typingResult" x-cloak class="rounded-lg bg-gold-bg border border-gold-border text-gold-ink px-3.5 py-2 text-sm font-medium" x-text="typingHintText()"></div>
+
+              <div x-show="!typingResult" class="flex flex-wrap gap-2.5 pt-1">
+                <button type="submit" class="px-6 py-2.5 rounded-xl bg-saffron hover:bg-saffron-hover text-saffron-ink font-bold text-sm cursor-pointer">Check answer</button>
+                <button type="button" @click="typingShowHint = true" class="px-4 py-2.5 rounded-xl border border-border-control bg-surface text-ink font-semibold text-sm cursor-pointer">Hint</button>
+                <button type="button" @click="skipTypingWord()" class="px-4 py-2.5 rounded-xl border border-border-control bg-surface text-ink-muted font-semibold text-sm cursor-pointer">Skip</button>
+              </div>
+            </form>
+
+            <!-- Typing feedback -->
+            <div
+              x-show="typingResult"
+              x-cloak
+              class="mt-5 rounded-xl p-4 border-2"
+              :class="typingResult?.correct ? 'bg-correct-bg border-correct text-correct-ink' : 'bg-incorrect-bg border-incorrect text-incorrect-ink'"
+            >
+              <p class="font-bold text-base" x-text="typingResult?.feedback"></p>
+              <p x-show="typingResult?.scriptHint" class="text-xs font-medium mt-1" x-text="typingResult?.scriptHint"></p>
+              <p class="text-sm mt-2">
+                <span class="font-hindi text-xl font-semibold" lang="hi" x-text="currentTyping.devanagari"></span>
+                <span x-text="' · ' + currentTyping.transliteration + ' — ' + currentTyping.english"></span>
+              </p>
+
+              <template x-if="sentenceFor(currentTyping.id)">
+                <div class="mt-3 pt-3 border-t border-current/25 text-ink">
+                  <p class="text-xs font-semibold uppercase tracking-wide text-ink-muted mb-1">In a sentence</p>
+                  <p class="font-hindi text-lg font-semibold" lang="hi" x-text="sentenceFor(currentTyping.id).devanagari"></p>
+                  <p class="text-sm text-ink-muted" x-text="sentenceFor(currentTyping.id).transliteration"></p>
+                  <p class="text-sm font-medium text-ink" x-text="sentenceFor(currentTyping.id).english"></p>
+                  <p class="text-[11px] text-ink-muted mt-1">
+                    <template x-if="sentenceFor(currentTyping.id).url">
+                      <a :href="sentenceFor(currentTyping.id).url" target="_blank" rel="noopener noreferrer" class="underline hover:text-ink" x-text="sentenceAttribution(currentTyping.id)"></a>
+                    </template>
+                    <template x-if="!sentenceFor(currentTyping.id).url">
+                      <span x-text="sentenceAttribution(currentTyping.id)"></span>
+                    </template>
+                  </p>
+                </div>
+              </template>
+
+              <button
+                type="button"
+                @click="nextTypingWord()"
+                class="mt-4 px-6 py-2.5 rounded-xl bg-saffron hover:bg-saffron-hover text-saffron-ink font-bold text-sm cursor-pointer"
+              >
+                <span x-text="typingIndex + 1 >= typingQueue.length ? 'Finish test' : 'Next word →'"></span>
+              </button>
+            </div>
+          </article>
+        </template>
+
+        <template x-if="!currentTyping && typingSummary">
+          <div class="card-surface rounded-2xl p-6 text-center">
+            <h2 class="text-2xl font-bold text-ink">Typing Session Complete!</h2>
+            <p class="text-lg text-ink-muted mt-2">
+              You got <strong class="text-ink" x-text="typingSummary.correct + ' / ' + typingSummary.answered"></strong> right.
+            </p>
+            <div class="flex flex-wrap justify-center gap-3 mt-5">
+              <button
+                x-show="typingSummary.missed.length > 0"
+                type="button"
+                @click="retryMissedTyping()"
+                class="px-5 py-2.5 rounded-xl bg-peacock text-peacock-ink font-bold text-sm cursor-pointer"
+              >
+                Retry missed (<span x-text="typingSummary.missed.length"></span>)
+              </button>
+              <button
+                type="button"
+                @click="startTypingSession()"
+                class="px-5 py-2.5 rounded-xl bg-saffron hover:bg-saffron-hover text-saffron-ink font-bold text-sm cursor-pointer"
+              >
+                New typing test
+              </button>
+            </div>
+          </div>
+        </template>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- VIEW 4: WORD BANK                                                -->
+      <!-- ================================================================ -->
+      <section x-show="view === 'words'" x-cloak aria-label="Hindi word bank">
+        <div class="mb-4">
+          <h1 id="main-heading-words" tabindex="-1" class="text-2xl font-bold tracking-tight text-ink mb-1">Word Bank</h1>
+          <p class="text-sm text-ink-muted" x-text="activeDataset.title + ' · ' + filteredWordBank.length + ' shown'"></p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+          <div class="sm:col-span-3">
+            <label for="word-search" class="visually-hidden">Search Hindi, transliteration, or English</label>
+            <input
+              id="word-search"
+              type="search"
+              x-model="searchQuery"
+              placeholder="Search Hindi, Roman, or English…"
+              class="w-full rounded-xl border-2 border-border-control bg-surface text-ink px-4 py-2.5 text-sm"
+            />
+          </div>
+          <div>
+            <label for="pos-filter" class="block text-xs font-semibold text-ink-muted mb-1">Part of speech</label>
+            <select id="pos-filter" x-model="wordBankPos" class="w-full rounded-lg border border-border-control bg-surface text-ink px-3 py-2 text-sm">
+              <option value="all">All types</option>
+              <option value="noun">Nouns</option>
+              <option value="verb">Verbs</option>
+              <option value="adjective">Adjectives</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <label for="mastery-filter" class="block text-xs font-semibold text-ink-muted mb-1">Mastery level</label>
+            <select id="mastery-filter" x-model="wordBankMastery" class="w-full rounded-lg border border-border-control bg-surface text-ink px-3 py-2 text-sm">
+              <option value="all">All levels</option>
+              <option value="new">New</option>
+              <option value="learning">Learning</option>
+              <option value="mastered">Mastered</option>
+            </select>
+          </div>
+        </div>
+
+        <ul class="space-y-3" role="list">
+          <template x-for="word in filteredWordBank" :key="word.id">
+            <li class="card-surface rounded-xl p-4">
+              <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                  <p class="font-hindi text-2xl font-bold text-ink" lang="hi" x-text="word.devanagari"></p>
+                  <p class="text-sm font-medium text-saffron-soft-ink" x-text="word.transliteration"></p>
+                  <p class="text-base font-semibold text-ink mt-0.5" x-text="word.english"></p>
+                </div>
+                <div class="flex flex-col items-end gap-2 shrink-0">
+                  <span
+                    class="text-xs font-semibold px-2.5 py-0.5 rounded-full border"
+                    :class="
+                      masteryLabel(word.id) === 'Mastered'
+                        ? 'bg-correct-bg text-correct-ink border-correct'
+                        : masteryLabel(word.id) === 'Learning'
+                          ? 'bg-gold-bg text-gold-ink border-gold-border'
+                          : 'bg-surface-subtle text-ink-muted border-border-subtle'
+                    "
+                    x-text="masteryLabel(word.id)"
+                  ></span>
+                  <span class="text-xs text-ink-muted capitalize" x-text="word.part_of_speech"></span>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2 mt-3">
+                <button
+                  x-show="speechAvailable"
+                  type="button"
+                  @click="speak(word.devanagari)"
+                  class="px-3 py-1.5 rounded-lg border border-border-control bg-surface-subtle text-ink text-xs font-semibold cursor-pointer"
+                  :aria-label="'Listen to ' + word.english"
+                >
+                  Listen
+                </button>
+                <button
+                  x-show="speechAvailable"
+                  type="button"
+                  @click="speakSlow(word.devanagari)"
+                  class="px-3 py-1.5 rounded-lg border border-border-control bg-surface-subtle text-ink text-xs font-semibold cursor-pointer"
+                  :aria-label="'Listen slowly to ' + word.english"
+                >
+                  Slow
+                </button>
+                <button
+                  type="button"
+                  @click="toggleWordMastered(word)"
+                  class="px-3 py-1.5 rounded-lg border border-border-control bg-surface text-ink text-xs font-semibold cursor-pointer"
+                  x-text="masteryLabel(word.id) === 'Mastered' ? 'Reset' : 'Mark mastered'"
+                ></button>
+              </div>
+
+              <template x-if="sentenceFor(word.id)">
+                <details class="mt-3 pt-2.5 border-t border-border-subtle">
+                  <summary class="text-xs font-semibold text-peacock cursor-pointer py-1">Example sentence</summary>
+                  <div class="mt-1.5 space-y-0.5">
+                    <p class="font-hindi text-lg font-semibold text-ink" lang="hi" x-text="sentenceFor(word.id).devanagari"></p>
+                    <p class="text-xs text-ink-muted" x-text="sentenceFor(word.id).transliteration"></p>
+                    <p class="text-sm text-ink" x-text="sentenceFor(word.id).english"></p>
+                    <p class="text-[11px] text-ink-muted mt-1">
+                      <template x-if="sentenceFor(word.id).url">
+                        <a :href="sentenceFor(word.id).url" target="_blank" rel="noopener noreferrer" class="underline hover:text-ink" x-text="sentenceAttribution(word.id)"></a>
+                      </template>
+                      <template x-if="!sentenceFor(word.id).url">
+                        <span x-text="sentenceAttribution(word.id)"></span>
+                      </template>
+                    </p>
+                    <button
+                      x-show="speechAvailable"
+                      type="button"
+                      @click="speak(sentenceFor(word.id).devanagari)"
+                      class="mt-2 px-2.5 py-1 rounded-md border border-border-control bg-surface-subtle text-ink text-xs font-semibold cursor-pointer"
+                    >
+                      Play sentence
+                    </button>
+                  </div>
+                </details>
+              </template>
+            </li>
+          </template>
+        </ul>
+
+        <p x-show="filteredWordBank.length === 0" class="text-center text-ink-muted py-10">
+          No words match your current search and filters.
+        </p>
+      </section>
+    </main>
+
+    <!-- Footer (desktop / bottom metadata) -->
+    <footer class="hidden md:block border-t border-border-subtle py-4 text-center text-xs text-ink-muted">
+      <span>Shabda Hindi 200 · Example sentences via <a href="https://tatoeba.org" target="_blank" rel="noopener noreferrer" class="underline">Tatoeba</a> (CC BY 2.0 FR) · </span>
+      <span x-text="'v' + appVersion + ' • ' + appCommit"></span>
+      <span x-show="offlineReady"> · Ready offline</span>
+    </footer>
+
+    <!-- Mobile Bottom Navigation Bar -->
+    <nav
+      aria-label="Primary study modes"
+      class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-surface border-t border-border-subtle safe-bottom"
+    >
+      <div class="grid grid-cols-4 gap-1 px-2 pt-1.5">
+        <button
+          type="button"
+          @click="switchView('quiz')"
+          :aria-current="view === 'quiz' ? 'page' : false"
+          class="flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl text-xs font-semibold cursor-pointer border-t-2"
+          :class="view === 'quiz' ? 'text-saffron border-saffron bg-saffron-soft' : 'text-ink-muted border-transparent'"
+        >
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.8 2.1c-.8.5-1.3 1.1-1.3 2"/><path d="M12 17h.01"/></svg>
+          <span>Quiz</span>
+        </button>
+        <button
+          type="button"
+          @click="switchView('flashcards')"
+          :aria-current="view === 'flashcards' ? 'page' : false"
+          class="flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl text-xs font-semibold cursor-pointer border-t-2"
+          :class="view === 'flashcards' ? 'text-saffron border-saffron bg-saffron-soft' : 'text-ink-muted border-transparent'"
+        >
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="14" height="14" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/></svg>
+          <span>Cards</span>
+        </button>
+        <button
+          type="button"
+          @click="switchView('typing')"
+          :aria-current="view === 'typing' ? 'page' : false"
+          class="flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl text-xs font-semibold cursor-pointer border-t-2"
+          :class="view === 'typing' ? 'text-saffron border-saffron bg-saffron-soft' : 'text-ink-muted border-transparent'"
+        >
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"/></svg>
+          <span>Type</span>
+        </button>
+        <button
+          type="button"
+          @click="switchView('words')"
+          :aria-current="view === 'words' ? 'page' : false"
+          class="flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl text-xs font-semibold cursor-pointer border-t-2"
+          :class="view === 'words' ? 'text-saffron border-saffron bg-saffron-soft' : 'text-ink-muted border-transparent'"
+        >
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+          <span>Words</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Native Modal Dialog: Progress & Settings -->
+    <dialog id="settings-dialog" closedby="any" class="app-dialog" aria-labelledby="settings-title">
+      <div class="p-5 sm:p-6 space-y-6">
+        <div class="flex items-center justify-between gap-3 border-b border-border-subtle pb-3">
+          <h2 id="settings-title" class="text-xl font-bold text-ink">Progress &amp; Settings</h2>
+          <button
+            type="button"
+            @click="closeDialog('settings-dialog')"
+            class="px-3 py-1.5 rounded-lg border border-border-control bg-surface-subtle text-ink text-sm font-semibold cursor-pointer"
+          >
+            Close
+          </button>
+        </div>
+
+        <!-- Study Progress Summary -->
+        <section aria-labelledby="progress-heading" class="space-y-3">
+          <h3 id="progress-heading" class="text-sm font-bold uppercase tracking-wider text-ink-muted">Your Progress</h3>
+          <div class="grid grid-cols-3 gap-2.5 text-center">
+            <div class="rounded-xl bg-surface-subtle border border-border-subtle p-2.5">
+              <p class="text-xl sm:text-2xl font-bold text-ink tabular-nums whitespace-nowrap" x-text="masteredCount"></p>
+              <p class="text-xs text-ink-muted">Mastered</p>
+            </div>
+            <div class="rounded-xl bg-surface-subtle border border-border-subtle p-2.5">
+              <p class="text-xl sm:text-2xl font-bold text-ink tabular-nums whitespace-nowrap" x-text="accuracyPercent + '%'"></p>
+              <p class="text-xs text-ink-muted">Accuracy</p>
+            </div>
+            <div class="rounded-xl bg-surface-subtle border border-border-subtle p-2.5">
+              <p class="text-xl sm:text-2xl font-bold text-ink tabular-nums whitespace-nowrap" x-text="stats.bestStreak"></p>
+              <p class="text-xs text-ink-muted">Best streak</p>
+            </div>
+          </div>
+
+          <div class="space-y-2.5 pt-1">
+            <div>
+              <div class="flex justify-between text-xs font-semibold text-ink mb-1">
+                <span>Daily goal</span>
+                <span x-text="todayReviewed + ' / ' + settings.dailyGoal"></span>
+              </div>
+              <progress class="study-progress" :value="Math.min(todayReviewed, settings.dailyGoal)" :max="settings.dailyGoal"></progress>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-semibold text-ink mb-1">
+                <span>Nouns mastered</span>
+                <span x-text="posMastered('noun') + ' / ' + posTotal('noun')"></span>
+              </div>
+              <progress class="study-progress" :value="posMastered('noun')" :max="Math.max(1, posTotal('noun'))"></progress>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-semibold text-ink mb-1">
+                <span>Verbs mastered</span>
+                <span x-text="posMastered('verb') + ' / ' + posTotal('verb')"></span>
+              </div>
+              <progress class="study-progress" :value="posMastered('verb')" :max="Math.max(1, posTotal('verb'))"></progress>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-semibold text-ink mb-1">
+                <span>Adjectives mastered</span>
+                <span x-text="posMastered('adjective') + ' / ' + posTotal('adjective')"></span>
+              </div>
+              <progress class="study-progress" :value="posMastered('adjective')" :max="Math.max(1, posTotal('adjective'))"></progress>
+            </div>
+          </div>
+        </section>
+
+        <!-- Theme (Tri-state override per Modern Web Guidance) -->
+        <fieldset class="space-y-2">
+          <legend class="text-sm font-bold uppercase tracking-wider text-ink-muted">Appearance</legend>
+          <div class="grid grid-cols-3 gap-2">
+            <button
+              type="button"
+              @click="setTheme('system')"
+              :aria-pressed="settings.theme === 'system'"
+              class="px-3 py-2 rounded-lg border text-sm font-semibold cursor-pointer"
+              :class="settings.theme === 'system' ? 'bg-peacock text-peacock-ink border-peacock' : 'bg-surface text-ink border-border-control'"
+            >
+              System
+              <span class="block text-[11px] font-normal opacity-90" x-text="'(' + (systemIsDark ? 'dark' : 'light') + ')'"></span>
+            </button>
+            <button
+              type="button"
+              @click="setTheme('light')"
+              :aria-pressed="settings.theme === 'light'"
+              class="px-3 py-2 rounded-lg border text-sm font-semibold cursor-pointer"
+              :class="settings.theme === 'light' ? 'bg-peacock text-peacock-ink border-peacock' : 'bg-surface text-ink border-border-control'"
+            >
+              Light
+            </button>
+            <button
+              type="button"
+              @click="setTheme('dark')"
+              :aria-pressed="settings.theme === 'dark'"
+              class="px-3 py-2 rounded-lg border text-sm font-semibold cursor-pointer"
+              :class="settings.theme === 'dark' ? 'bg-peacock text-peacock-ink border-peacock' : 'bg-surface text-ink border-border-control'"
+            >
+              Dark
+            </button>
+          </div>
+        </fieldset>
+
+        <!-- Session preferences -->
+        <section class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="session-length-select" class="block text-sm font-semibold text-ink mb-1">Session length</label>
+            <select
+              id="session-length-select"
+              x-model.number="settings.quizLength"
+              @change="setQuizLength(settings.quizLength)"
+              class="w-full rounded-lg border border-border-control bg-surface text-ink px-3 py-2 text-sm"
+            >
+              <option :value="10">10 words</option>
+              <option :value="20">20 words</option>
+              <option :value="30">30 words</option>
+              <option :value="0">All matching</option>
+            </select>
+          </div>
+          <div>
+            <label for="daily-goal-input" class="block text-sm font-semibold text-ink mb-1">Daily goal</label>
+            <input
+              id="daily-goal-input"
+              type="number"
+              min="5"
+              max="200"
+              step="5"
+              x-model.number="settings.dailyGoal"
+              @change="setDailyGoal(settings.dailyGoal)"
+              class="w-full rounded-lg border border-border-control bg-surface text-ink px-3 py-2 text-sm"
+            />
+          </div>
+        </section>
+
+        <!-- Custom JSON Import & Data Management -->
+        <section class="space-y-2.5 border-t border-border-subtle pt-4">
+          <h3 class="text-sm font-bold uppercase tracking-wider text-ink-muted">Vocabulary Data &amp; Backup</h3>
+          <p class="text-xs text-ink-muted">
+            Active list: <strong class="text-ink" x-text="activeDataset.title"></strong> (<span x-text="words.length"></span> words).
+          </p>
+          <div>
+            <label for="json-import-input" class="inline-flex items-center justify-center px-4 py-2 rounded-lg border border-border-control bg-surface-subtle text-ink text-sm font-semibold cursor-pointer">
+              Import custom JSON list
+            </label>
+            <input id="json-import-input" type="file" accept=".json,application/json" @change="handleJsonImport($event)" class="visually-hidden" />
+          </div>
+          <p
+            x-show="importMessage"
+            class="text-xs font-semibold"
+            :class="importIsError ? 'text-incorrect-ink' : 'text-correct-ink'"
+            x-text="importMessage"
+          ></p>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button
+              x-show="customDataset"
+              type="button"
+              @click="restoreBundledDataset()"
+              class="px-3.5 py-2 rounded-lg border border-border-control bg-surface text-ink text-xs font-semibold cursor-pointer"
+            >
+              Restore default 200 words
+            </button>
+            <button
+              type="button"
+              @click="exportProgress()"
+              class="px-3.5 py-2 rounded-lg border border-border-control bg-surface text-ink text-xs font-semibold cursor-pointer"
+            >
+              Export progress JSON
+            </button>
+            <button
+              type="button"
+              @click="resetAllProgress()"
+              class="px-3.5 py-2 rounded-lg border border-incorrect bg-incorrect-bg text-incorrect-ink text-xs font-semibold cursor-pointer"
+            >
+              Reset progress
+            </button>
+          </div>
+        </section>
+
+        <!-- Install PWA on Android -->
+        <section class="border-t border-border-subtle pt-4 text-xs text-ink-muted space-y-2">
+          <button
+            x-show="canInstallPwa"
+            type="button"
+            @click="triggerInstall()"
+            class="w-full py-2.5 rounded-xl bg-saffron text-saffron-ink font-bold text-sm cursor-pointer"
+          >
+            Install Shabda on Android
+          </button>
+          <p>
+            On Android Chrome, tap the menu (⋮) and choose <strong>Add to Home screen</strong> / <strong>Install app</strong> to run Shabda fullscreen and offline.
+          </p>
+          <p>Example sentences: 197/200 from <a href="https://tatoeba.org" target="_blank" rel="noopener noreferrer" class="underline">Tatoeba</a> (CC BY 2.0 FR; 151 native speakers, 44 fluent, 2 community) plus 3 fallback examples. Transliterations are auto-generated.</p>
+          <p class="pt-1 font-medium" x-text="'Version v' + appVersion + ' • ' + appCommit + (offlineReady ? ' · Cached offline' : '')"></p>
+        </section>
+      </div>
+    </dialog>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

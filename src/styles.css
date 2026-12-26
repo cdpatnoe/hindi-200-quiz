@@ -1,0 +1,426 @@
+@import "tailwindcss";
+
+/*
+ * Shabda — Accessible Indian Heritage Theme
+ * Every text/surface pair meets WCAG AA (4.5:1+), with primary text at AAA (14.5:1+).
+ * Uses color-scheme + light-dark() with prefers-color-scheme fallback.
+ */
+
+:root {
+  /* Light palette: Khadi Ivory, Deep Indigo, Burnt Saffron, Peacock Teal, Turmeric, Tulsi, Kumkum */
+  --canvas-light: #faf5eb;
+  --surface-light: #ffffff;
+  --surface-subtle-light: #f2e9d8;
+  --ink-primary-light: #1b2036;
+  --ink-secondary-light: #474b63;
+  --border-subtle-light: #c8b9a0;
+  --border-control-light: #73644e;
+  --saffron-light: #9e3c0a;
+  --saffron-hover-light: #7e2e06;
+  --saffron-soft-light: #fceee5;
+  --saffron-soft-ink-light: #8a3306;
+  --saffron-ink-light: #ffffff;
+  --peacock-light: #0b5d5b;
+  --peacock-hover-light: #084746;
+  --peacock-soft-light: #e3f2f1;
+  --peacock-soft-ink-light: #094a48;
+  --peacock-ink-light: #ffffff;
+  --gold-bg-light: #fff3d6;
+  --gold-ink-light: #6e4700;
+  --gold-border-light: #b88214;
+  --correct-light: #1e6034;
+  --correct-bg-light: #e5f5ea;
+  --correct-ink-light: #165029;
+  --incorrect-light: #9b1c2e;
+  --incorrect-bg-light: #fce8ec;
+  --incorrect-ink-light: #881525;
+  --focus-light: #1e3a8a;
+  --shadow-card-light: 0 2px 10px rgba(27, 32, 54, 0.08), 0 1px 2px rgba(27, 32, 54, 0.05);
+
+  /* Dark palette: Midnight Indigo, Warm Diya Ivory, Saffron Glow, Peacock Turquoise, Diya Gold, Tulsi Mint, Lotus Rose */
+  --canvas-dark: #111622;
+  --surface-dark: #192031;
+  --surface-subtle-dark: #222b40;
+  --ink-primary-dark: #f7f2e7;
+  --ink-secondary-dark: #c9c3b6;
+  --border-subtle-dark: #3a4660;
+  --border-control-dark: #7d8aa6;
+  --saffron-dark: #f4a261;
+  --saffron-hover-dark: #f7b982;
+  --saffron-soft-dark: #332215;
+  --saffron-soft-ink-dark: #f8be8c;
+  --saffron-ink-dark: #1a120a;
+  --peacock-dark: #5cd1c8;
+  --peacock-hover-dark: #7ce0d8;
+  --peacock-soft-dark: #112e2e;
+  --peacock-soft-ink-dark: #7ce0d8;
+  --peacock-ink-dark: #092120;
+  --gold-bg-dark: #31260f;
+  --gold-ink-dark: #f5d27b;
+  --gold-border-dark: #d9a738;
+  --correct-dark: #6ee79a;
+  --correct-bg-dark: #132e1e;
+  --correct-ink-dark: #7af0a4;
+  --incorrect-dark: #ff8fa3;
+  --incorrect-bg-dark: #361720;
+  --incorrect-ink-dark: #ff9eb0;
+  --focus-dark: #f2c96b;
+  --shadow-card-dark: 0 4px 16px rgba(0, 0, 0, 0.35), 0 1px 3px rgba(0, 0, 0, 0.28);
+
+  /* Fallback tokens for browsers without light-dark() */
+  --bg-canvas: var(--canvas-light);
+  --bg-surface: var(--surface-light);
+  --bg-surface-subtle: var(--surface-subtle-light);
+  --text-primary: var(--ink-primary-light);
+  --text-secondary: var(--ink-secondary-light);
+  --border-subtle: var(--border-subtle-light);
+  --border-control: var(--border-control-light);
+  --accent-primary: var(--saffron-light);
+  --accent-primary-hover: var(--saffron-hover-light);
+  --accent-primary-soft: var(--saffron-soft-light);
+  --accent-primary-soft-ink: var(--saffron-soft-ink-light);
+  --accent-primary-ink: var(--saffron-ink-light);
+  --accent-secondary: var(--peacock-light);
+  --accent-secondary-hover: var(--peacock-hover-light);
+  --accent-secondary-soft: var(--peacock-soft-light);
+  --accent-secondary-soft-ink: var(--peacock-soft-ink-light);
+  --accent-secondary-ink: var(--peacock-ink-light);
+  --accent-gold-bg: var(--gold-bg-light);
+  --accent-gold-ink: var(--gold-ink-light);
+  --accent-gold-border: var(--gold-border-light);
+  --status-correct: var(--correct-light);
+  --status-correct-bg: var(--correct-bg-light);
+  --status-correct-ink: var(--correct-ink-light);
+  --status-incorrect: var(--incorrect-light);
+  --status-incorrect-bg: var(--incorrect-bg-light);
+  --status-incorrect-ink: var(--incorrect-ink-light);
+  --focus-ring: var(--focus-light);
+  --shadow-card: var(--shadow-card-light);
+  --scrollbar-track: #efe6d5;
+  --scrollbar-thumb: #73644e;
+
+  --target-size: 40px;
+  --nav-height: 4.5rem;
+
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg-canvas: var(--canvas-dark);
+    --bg-surface: var(--surface-dark);
+    --bg-surface-subtle: var(--surface-subtle-dark);
+    --text-primary: var(--ink-primary-dark);
+    --text-secondary: var(--ink-secondary-dark);
+    --border-subtle: var(--border-subtle-dark);
+    --border-control: var(--border-control-dark);
+    --accent-primary: var(--saffron-dark);
+    --accent-primary-hover: var(--saffron-hover-dark);
+    --accent-primary-soft: var(--saffron-soft-dark);
+    --accent-primary-soft-ink: var(--saffron-soft-ink-dark);
+    --accent-primary-ink: var(--saffron-ink-dark);
+    --accent-secondary: var(--peacock-dark);
+    --accent-secondary-hover: var(--peacock-hover-dark);
+    --accent-secondary-soft: var(--peacock-soft-dark);
+    --accent-secondary-soft-ink: var(--peacock-soft-ink-dark);
+    --accent-secondary-ink: var(--peacock-ink-dark);
+    --accent-gold-bg: var(--gold-bg-dark);
+    --accent-gold-ink: var(--gold-ink-dark);
+    --accent-gold-border: var(--gold-border-dark);
+    --status-correct: var(--correct-dark);
+    --status-correct-bg: var(--correct-bg-dark);
+    --status-correct-ink: var(--correct-ink-dark);
+    --status-incorrect: var(--incorrect-dark);
+    --status-incorrect-bg: var(--incorrect-bg-dark);
+    --status-incorrect-ink: var(--incorrect-ink-dark);
+    --focus-ring: var(--focus-dark);
+    --shadow-card: var(--shadow-card-dark);
+    --scrollbar-track: #192031;
+    --scrollbar-thumb: #7d8aa6;
+  }
+}
+
+@supports (color: light-dark(white, black)) {
+  :root {
+    --bg-canvas: light-dark(var(--canvas-light), var(--canvas-dark));
+    --bg-surface: light-dark(var(--surface-light), var(--surface-dark));
+    --bg-surface-subtle: light-dark(var(--surface-subtle-light), var(--surface-subtle-dark));
+    --text-primary: light-dark(var(--ink-primary-light), var(--ink-primary-dark));
+    --text-secondary: light-dark(var(--ink-secondary-light), var(--ink-secondary-dark));
+    --border-subtle: light-dark(var(--border-subtle-light), var(--border-subtle-dark));
+    --border-control: light-dark(var(--border-control-light), var(--border-control-dark));
+    --accent-primary: light-dark(var(--saffron-light), var(--saffron-dark));
+    --accent-primary-hover: light-dark(var(--saffron-hover-light), var(--saffron-hover-dark));
+    --accent-primary-soft: light-dark(var(--saffron-soft-light), var(--saffron-soft-dark));
+    --accent-primary-soft-ink: light-dark(var(--saffron-soft-ink-light), var(--saffron-soft-ink-dark));
+    --accent-primary-ink: light-dark(var(--saffron-ink-light), var(--saffron-ink-dark));
+    --accent-secondary: light-dark(var(--peacock-light), var(--peacock-dark));
+    --accent-secondary-hover: light-dark(var(--peacock-hover-light), var(--peacock-hover-dark));
+    --accent-secondary-soft: light-dark(var(--peacock-soft-light), var(--peacock-soft-dark));
+    --accent-secondary-soft-ink: light-dark(var(--peacock-soft-ink-light), var(--peacock-soft-ink-dark));
+    --accent-secondary-ink: light-dark(var(--peacock-ink-light), var(--peacock-ink-dark));
+    --accent-gold-bg: light-dark(var(--gold-bg-light), var(--gold-bg-dark));
+    --accent-gold-ink: light-dark(var(--gold-ink-light), var(--gold-ink-dark));
+    --accent-gold-border: light-dark(var(--gold-border-light), var(--gold-border-dark));
+    --status-correct: light-dark(var(--correct-light), var(--correct-dark));
+    --status-correct-bg: light-dark(var(--correct-bg-light), var(--correct-bg-dark));
+    --status-correct-ink: light-dark(var(--correct-ink-light), var(--correct-ink-dark));
+    --status-incorrect: light-dark(var(--incorrect-light), var(--incorrect-dark));
+    --status-incorrect-bg: light-dark(var(--incorrect-bg-light), var(--incorrect-bg-dark));
+    --status-incorrect-ink: light-dark(var(--incorrect-ink-light), var(--incorrect-ink-dark));
+    --focus-ring: light-dark(var(--focus-light), var(--focus-dark));
+    --shadow-card: light-dark(var(--shadow-card-light), var(--shadow-card-dark));
+    --scrollbar-track: light-dark(#efe6d5, #192031);
+    --scrollbar-thumb: light-dark(#73644e, #7d8aa6);
+  }
+}
+
+/* Reflect meta[name="color-scheme"] override in CSS so manual toggle works with zero JS classes */
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+  color-scheme: dark;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) {
+  color-scheme: light;
+}
+
+/* Coarse pointer (Android / mobile touch) target enlargement */
+@media (pointer: coarse) {
+  :root {
+    --target-size: 48px;
+  }
+}
+
+/* Tailwind v4 theme token bindings */
+@theme inline {
+  --font-sans: "Noto Sans", system-ui, -apple-system, sans-serif;
+  --font-hindi: "Noto Sans Devanagari", "Noto Sans", sans-serif;
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-surface-subtle: var(--bg-surface-subtle);
+  --color-ink: var(--text-primary);
+  --color-ink-muted: var(--text-secondary);
+  --color-border-subtle: var(--border-subtle);
+  --color-border-control: var(--border-control);
+  --color-saffron: var(--accent-primary);
+  --color-saffron-hover: var(--accent-primary-hover);
+  --color-saffron-soft: var(--accent-primary-soft);
+  --color-saffron-soft-ink: var(--accent-primary-soft-ink);
+  --color-saffron-ink: var(--accent-primary-ink);
+  --color-peacock: var(--accent-secondary);
+  --color-peacock-soft: var(--accent-secondary-soft);
+  --color-peacock-soft-ink: var(--accent-secondary-soft-ink);
+  --color-peacock-ink: var(--accent-secondary-ink);
+  --color-gold-bg: var(--accent-gold-bg);
+  --color-gold-ink: var(--accent-gold-ink);
+  --color-gold-border: var(--accent-gold-border);
+  --color-correct: var(--status-correct);
+  --color-correct-bg: var(--status-correct-bg);
+  --color-correct-ink: var(--status-correct-ink);
+  --color-incorrect: var(--status-incorrect);
+  --color-incorrect-bg: var(--status-incorrect-bg);
+  --color-incorrect-ink: var(--status-incorrect-ink);
+}
+
+@layer base {
+  html {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: "Noto Sans", system-ui, -apple-system, sans-serif;
+    accent-color: var(--accent-primary);
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+    scroll-padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom, 0px) + 1rem);
+    scroll-padding-top: calc(4.5rem + env(safe-area-inset-top, 0px));
+  }
+
+  body {
+    margin: 0;
+    min-block-size: 100dvh;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    overflow-wrap: break-word;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+
+  p, li {
+    text-wrap: pretty;
+  }
+
+  :where(button, select, textarea, input:not([type="checkbox"], [type="radio"]), a[href]) {
+    min-block-size: var(--target-size);
+  }
+
+  :where(a:any-link, button, input, select, textarea, summary):focus-visible {
+    outline: 3px solid var(--focus-ring);
+    outline-offset: 3px;
+  }
+}
+
+[x-cloak] {
+  display: none !important;
+}
+
+.font-hindi {
+  font-family: "Noto Sans Devanagari", "Noto Sans", sans-serif;
+  line-height: 1.45;
+}
+
+/* Visually hidden helper for screen readers (skip links opt out on focus) */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+.skip-link:focus {
+  position: fixed;
+  top: max(0.75rem, env(safe-area-inset-top, 0px));
+  left: max(0.75rem, env(safe-area-inset-left, 0px));
+  z-index: 100;
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  background-color: var(--accent-primary);
+  color: var(--accent-primary-ink);
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: var(--shadow-card);
+}
+
+/* Subtle top band inspired by Indian tricolor / textile border rhythm */
+.heritage-stripe {
+  height: 4px;
+  background: linear-gradient(
+    90deg,
+    var(--accent-primary) 0%,
+    var(--accent-primary) 33.3%,
+    var(--accent-gold-border) 33.3%,
+    var(--accent-gold-border) 66.6%,
+    var(--accent-secondary) 66.6%,
+    var(--accent-secondary) 100%
+  );
+}
+
+.card-surface {
+  background-color: var(--bg-surface);
+  border: 1.5px solid var(--border-subtle);
+  box-shadow: var(--shadow-card);
+}
+
+/* Native <progress> theming */
+progress.study-progress {
+  appearance: none;
+  inline-size: 100%;
+  block-size: 0.65rem;
+  border: 1px solid var(--border-control);
+  border-radius: 9999px;
+  background-color: var(--bg-surface-subtle);
+  overflow: hidden;
+}
+
+progress.study-progress::-webkit-progress-bar {
+  background-color: var(--bg-surface-subtle);
+  border-radius: 9999px;
+}
+
+progress.study-progress::-webkit-progress-value {
+  background-color: var(--accent-secondary);
+  border-radius: 9999px;
+}
+
+progress.study-progress::-moz-progress-bar {
+  background-color: var(--accent-secondary);
+  border-radius: 9999px;
+}
+
+/* Native <dialog> modal styling */
+dialog.app-dialog {
+  margin: auto;
+  inline-size: min(94vw, 34rem);
+  max-block-size: min(88dvh, 46rem);
+  padding: 0;
+  border: 1.5px solid var(--border-control);
+  border-radius: 1rem;
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-card);
+  overflow-y: auto;
+}
+
+dialog.app-dialog::backdrop {
+  background-color: rgba(12, 16, 28, 0.62);
+  backdrop-filter: blur(2px);
+}
+
+/* Safe area padding helpers */
+.safe-top {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.safe-bottom {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));
+}
+
+.main-content-pad {
+  padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom, 0px) + 1.5rem);
+}
+
+@media (min-width: 768px) {
+  .main-content-pad {
+    padding-bottom: 2.5rem;
+  }
+}
+
+/* Flashcard flip animation (automatically falls back to instant swap when user prefers reduced motion) */
+.flashcard-panel {
+  transition: transform 180ms ease, opacity 180ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flashcard-panel {
+    transition: none;
+  }
+  * {
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Windows Forced Colors / High Contrast Mode support */
+@media (forced-colors: active) {
+  .card-surface,
+  dialog.app-dialog {
+    border: 2px solid CanvasText;
+    box-shadow: none;
+  }
+  .heritage-stripe {
+    background: CanvasText;
+  }
+  button[aria-current="page"],
+  button[aria-pressed="true"] {
+    border: 2px solid Highlight;
+    outline: 2px solid Highlight;
+    outline-offset: -3px;
+  }
+}
+
+/* Keep icons legible inside buttons in both light and dark modes */
+.icon-svg {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  flex-shrink: 0;
+}
+
+.icon-svg-sm {
+  inline-size: 1rem;
+  block-size: 1rem;
+  flex-shrink: 0;
+}
