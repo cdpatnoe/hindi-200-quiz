@@ -338,6 +338,144 @@ def main():
             print("REDUCED_MOTION_FORCED_COLORS:", json.dumps(motion_fc))
             ctx.close()
 
+            # 5. Screen-reader handoff smoke test (Playwright aria_snapshot + CDP AXTree + aria-live)
+            ctx = browser.new_context(
+                viewport={"width": 390, "height": 844},
+                has_touch=True,
+                is_mobile=True,
+                color_scheme="light",
+            )
+            page = ctx.new_page()
+            cdp = ctx.new_cdp_session(page)
+            cdp.send("Accessibility.enable")
+            page.goto(base_url, wait_until="networkidle")
+            page.wait_for_timeout(200)
+
+            # Observe all polite live-region announcements over time
+            page.evaluate(
+                """() => {
+                  window.__srAnnouncements = [];
+                  const region = document.querySelector('[aria-live="polite"]');
+                  if (!region) return;
+                  const record = () => {
+                    const txt = (region.textContent || '').trim();
+                    if (txt && window.__srAnnouncements[window.__srAnnouncements.length - 1] !== txt) {
+                      window.__srAnnouncements.push(txt);
+                    }
+                  };
+                  const obs = new MutationObserver(record);
+                  obs.observe(region, { childList: true, characterData: true, subtree: true });
+                }"""
+            )
+
+            sr_checks = {}
+
+            # Answer a quiz question and confirm aria-live updates
+            page.locator('[role="group"][aria-label="Answer choices"] button').first.click()
+            page.wait_for_timeout(250)
+            announcements_after_quiz = page.evaluate("() => window.__srAnnouncements")
+            sr_checks["liveRegionUpdatedOnQuiz"] = any(
+                ("Correct" in a or "Incorrect" in a) for a in announcements_after_quiz
+            )
+            if not sr_checks["liveRegionUpdatedOnQuiz"]:
+                extra_issues.append(("sr:aria-live-quiz", announcements_after_quiz))
+
+            # Inspect first sentence word button via CDP AXTree (name, description, role, lang)
+            first_word_btn = page.locator(".sentence-word-btn").first
+            word_dom_info = first_word_btn.evaluate(
+                """(el) => ({
+                  text: (el.textContent || '').trim(),
+                  lang: el.getAttribute('lang') || el.closest('[lang]')?.getAttribute('lang') || '',
+                  describedBy: el.getAttribute('aria-describedby') || '',
+                })"""
+            )
+            doc_root = cdp.send("DOM.getDocument", {"depth": -1})
+            word_node_res = cdp.send(
+                "DOM.querySelector",
+                {"nodeId": doc_root["root"]["nodeId"], "selector": ".sentence-word-btn"},
+            )
+            word_ax = cdp.send(
+                "Accessibility.getPartialAXTree",
+                {"nodeId": word_node_res["nodeId"], "fetchRelatives": False},
+            )
+            word_ax_node = word_ax["nodes"][0] if word_ax.get("nodes") else {}
+            ax_role = (word_ax_node.get("role") or {}).get("value", "")
+            ax_name = (word_ax_node.get("name") or {}).get("value", "")
+            ax_desc = (word_ax_node.get("description") or {}).get("value", "")
+            sr_checks["wordButton"] = {
+                "role": ax_role,
+                "nameMatchesText": ax_name == word_dom_info["text"],
+                "descriptionHasHint": "Tap word to hear" in ax_desc and "Hold to define" in ax_desc,
+                "lang": word_dom_info["lang"],
+            }
+            if not (
+                ax_role == "button"
+                and sr_checks["wordButton"]["nameMatchesText"]
+                and sr_checks["wordButton"]["descriptionHasHint"]
+                and word_dom_info["lang"] == "hi"
+            ):
+                extra_issues.append(("sr:word-button-ax", sr_checks["wordButton"]))
+
+            # Playwright aria_snapshot on main quiz view
+            main_snapshot = page.locator("main").aria_snapshot()
+            sr_checks["quizSnapshotHasControls"] = (
+                "heading" in main_snapshot
+                and "Answer choices" in main_snapshot
+                and "button" in main_snapshot
+            )
+            if not sr_checks["quizSnapshotHasControls"]:
+                extra_issues.append(("sr:quiz-aria-snapshot", main_snapshot[:300]))
+
+            # Open word modal with keyboard 'd' and check modal AXTree + aria_snapshot + aria-live + lang="hi"
+            first_word_btn.focus()
+            page.keyboard.press("d")
+            page.wait_for_timeout(250)
+            announcements_after_modal = page.evaluate("() => window.__srAnnouncements")
+            sr_checks["liveRegionUpdatedOnModal"] = len(announcements_after_modal) > len(
+                announcements_after_quiz
+            )
+            if not sr_checks["liveRegionUpdatedOnModal"]:
+                extra_issues.append(("sr:aria-live-modal", announcements_after_modal))
+
+            full_ax = cdp.send("Accessibility.getFullAXTree")
+            dialog_nodes = [
+                n for n in full_ax.get("nodes", []) if (n.get("role") or {}).get("value") == "dialog"
+            ]
+            modal_is_modal = any(
+                any(prop.get("name") == "modal" and (prop.get("value") or {}).get("value") is True for prop in n.get("properties", []))
+                for n in dialog_nodes
+            )
+            modal_title_lang = page.evaluate(
+                "() => document.querySelector('#word-modal-title')?.getAttribute('lang') || ''"
+            )
+            modal_snapshot = page.locator("#word-modal").aria_snapshot()
+            sr_checks["wordModal"] = {
+                "axDialogFound": len(dialog_nodes) > 0,
+                "axModalTrue": modal_is_modal,
+                "titleLang": modal_title_lang,
+                "snapshotHasActions": all(k in modal_snapshot for k in ("Listen", "Slow", "Close")),
+            }
+            if not (
+                sr_checks["wordModal"]["axDialogFound"]
+                and sr_checks["wordModal"]["axModalTrue"]
+                and modal_title_lang == "hi"
+                and sr_checks["wordModal"]["snapshotHasActions"]
+            ):
+                extra_issues.append(("sr:word-modal-ax", sr_checks["wordModal"]))
+            page.keyboard.press("Escape")
+            page.wait_for_timeout(150)
+
+            # Verify Settings dialog exposes Keyboard Shortcuts heading in aria_snapshot
+            page.locator('button[aria-label="Open progress and settings"]').click()
+            page.wait_for_timeout(200)
+            settings_snapshot = page.locator("#settings-dialog").aria_snapshot()
+            sr_checks["settingsHasKeyboardShortcuts"] = "Keyboard Shortcuts" in settings_snapshot
+            if not sr_checks["settingsHasKeyboardShortcuts"]:
+                extra_issues.append(("sr:settings-shortcuts-snapshot", "Keyboard Shortcuts missing from aria_snapshot"))
+            ctx.close()
+
+            print("SR_HANDOFF_SMOKE_TEST:", json.dumps(sr_checks, ensure_ascii=False))
+
             browser.close()
     finally:
         httpd.shutdown()

@@ -970,7 +970,7 @@ export function createShabdaApp() {
       for (const other of shuffle(this.words)) {
         if (other.id === word.id) continue;
         for (const ak of splitDevanagariAksharas(other.devanagari)) {
-          if (!correctAksharas.includes(ak) && !decoyPool.includes(ak)) {
+          if (ak.trim() && !correctAksharas.includes(ak) && !decoyPool.includes(ak)) {
             decoyPool.push(ak);
           }
           if (decoyPool.length >= 4) break;

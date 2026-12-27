@@ -787,9 +787,10 @@
                     <button
                       type="button"
                       @click="appendTile(tile)"
-                      class="font-hindi text-2xl font-semibold px-4 py-2 rounded-lg border-2 border-border-control bg-surface hover:bg-saffron-soft text-ink cursor-pointer"
-                      lang="hi"
-                      x-text="tile"
+                      class="font-semibold px-4 py-2 rounded-lg border-2 border-border-control bg-surface hover:bg-saffron-soft text-ink cursor-pointer"
+                      :class="tile.trim() ? 'font-hindi text-2xl' : 'text-sm font-sans'"
+                      :lang="tile.trim() ? 'hi' : 'en'"
+                      x-text="tile.trim() ? tile : 'Space'"
                     ></button>
                   </template>
                 </div>

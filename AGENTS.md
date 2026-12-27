@@ -14,6 +14,7 @@ Always validate UI changes with **`axe-core`** (`npm run test:a11y`, powered by 
 - Mobile (`390×844`, `has_touch: true`, `pointer: coarse` ≥ `48×48px` targets) and desktop (`1280×800`).
 - Every study mode (`Quiz`, `Cards`, `Type` + Devanagari script tiles, `Words` with expanded sentence) and the `Settings` `<dialog>`.
 - `320px` reflow (WCAG 1.4.10), keyboard skip-link & dialog focus return, `prefers-reduced-motion`, and `forced-colors: active`.
+- **Screen-reader handoff smoke test:** Playwright `aria_snapshot()`, CDP `Accessibility.getFullAXTree` / `getPartialAXTree` (roles, names, `aria-describedby`, `modal: true`), `lang="hi"` checks, and `MutationObserver` on `[aria-live]` announcements.
 
 ## Release Checklist
 
