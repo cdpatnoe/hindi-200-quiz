@@ -621,11 +621,11 @@ export function createShabdaApp() {
       }
       this.persist();
 
-      this.announce(
-        isCorrect
-          ? `Correct! ${q.word.transliteration} means ${q.word.english}.`
-          : `Incorrect. ${q.word.transliteration} means ${q.word.english}.`,
-      );
+      const includeTr = this.settings.showTransliteration || q.direction === 'hi-to-tr';
+      const label = includeTr
+        ? `${q.word.transliteration} means ${q.word.english}.`
+        : `${q.word.english}.`;
+      this.announce(isCorrect ? `Correct! ${label}` : `Incorrect. ${label}`);
     },
 
     nextQuizQuestion() {
@@ -665,7 +665,9 @@ export function createShabdaApp() {
       this.flashRevealed = !this.flashRevealed;
       this.announce(
         this.flashRevealed
-          ? `Answer revealed: ${this.currentFlash.english}, ${this.currentFlash.transliteration}.`
+          ? this.settings.showTransliteration
+            ? `Answer revealed: ${this.currentFlash.english}, ${this.currentFlash.transliteration}.`
+            : `Answer revealed: ${this.currentFlash.english}.`
           : 'Card flipped to prompt.',
       );
     },

@@ -326,7 +326,7 @@
                         x-text="choice.devanagari"
                       ></span>
                       <span
-                        x-show="currentQuiz.direction === 'en-to-hi' && (settings.showTransliteration || quizAnswered)"
+                        x-show="currentQuiz.direction === 'en-to-hi' && settings.showTransliteration"
                         class="block text-xs opacity-90"
                         x-text="choice.transliteration"
                       ></span>
@@ -362,7 +362,8 @@
                   </p>
                   <p class="text-sm mt-1">
                     <span class="font-hindi text-lg font-semibold" lang="hi" x-text="currentQuiz.word.devanagari"></span>
-                    <span x-text="' · ' + currentQuiz.word.transliteration + ' — ' + currentQuiz.word.english"></span>
+                    <span x-show="settings.showTransliteration || currentQuiz.direction === 'hi-to-tr'" x-text="' · ' + currentQuiz.word.transliteration"></span>
+                    <span x-text="' — ' + currentQuiz.word.english"></span>
                   </p>
                 </div>
               </div>
@@ -372,7 +373,7 @@
                 <div class="mt-3 pt-3 border-t border-current/25 text-ink">
                   <p class="text-xs font-semibold uppercase tracking-wide text-ink-muted mb-1">In a sentence</p>
                   <p class="font-hindi text-lg font-semibold text-ink" lang="hi" x-text="sentenceFor(currentQuiz.word.id).devanagari"></p>
-                  <p class="text-sm text-ink-muted" x-text="sentenceFor(currentQuiz.word.id).transliteration"></p>
+                  <p x-show="settings.showTransliteration" class="text-sm text-ink-muted" x-text="sentenceFor(currentQuiz.word.id).transliteration"></p>
                   <p class="text-sm font-medium text-ink mt-0.5" x-text="sentenceFor(currentQuiz.word.id).english"></p>
                   <p class="text-[11px] text-ink-muted mt-1">
                     <template x-if="sentenceFor(currentQuiz.word.id).url">
@@ -483,7 +484,7 @@
             <div class="text-center py-6">
               <p class="font-hindi text-5xl sm:text-6xl font-bold text-ink" lang="hi" x-text="currentFlash.devanagari"></p>
               <p
-                x-show="settings.showTransliteration || flashRevealed"
+                x-show="settings.showTransliteration"
                 class="text-lg font-medium text-ink-muted mt-2"
                 x-text="currentFlash.transliteration"
               ></p>
@@ -541,7 +542,7 @@
                 <div class="rounded-xl bg-surface-subtle border border-border-subtle p-4">
                   <p class="text-xs font-semibold uppercase tracking-wide text-ink-muted mb-1">Example sentence</p>
                   <p class="font-hindi text-xl font-semibold text-ink" lang="hi" x-text="sentenceFor(currentFlash.id).devanagari"></p>
-                  <p class="text-sm text-ink-muted mt-0.5" x-text="sentenceFor(currentFlash.id).transliteration"></p>
+                  <p x-show="settings.showTransliteration" class="text-sm text-ink-muted mt-0.5" x-text="sentenceFor(currentFlash.id).transliteration"></p>
                   <p class="text-sm font-medium text-ink mt-1" x-text="sentenceFor(currentFlash.id).english"></p>
                   <p class="text-[11px] text-ink-muted mt-1">
                     <template x-if="sentenceFor(currentFlash.id).url">
@@ -647,16 +648,27 @@
             </select>
           </div>
 
-          <button
-            x-show="settings.typingDirection === 'en-to-hi-script'"
-            type="button"
-            @click="typingShowTiles = !typingShowTiles"
-            :aria-pressed="typingShowTiles"
-            class="px-3 py-1.5 rounded-lg border text-sm font-semibold cursor-pointer"
-            :class="typingShowTiles ? 'bg-peacock-soft text-peacock-soft-ink border-peacock' : 'bg-surface text-ink border-border-control'"
-          >
-            <span x-text="typingShowTiles ? 'Script tiles: On' : 'Script tiles: Off'"></span>
-          </button>
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              x-show="settings.typingDirection === 'en-to-hi-script'"
+              type="button"
+              @click="typingShowTiles = !typingShowTiles"
+              :aria-pressed="typingShowTiles"
+              class="px-3 py-1.5 rounded-lg border text-sm font-semibold cursor-pointer"
+              :class="typingShowTiles ? 'bg-peacock-soft text-peacock-soft-ink border-peacock' : 'bg-surface text-ink border-border-control'"
+            >
+              <span x-text="typingShowTiles ? 'Script tiles: On' : 'Script tiles: Off'"></span>
+            </button>
+            <button
+              type="button"
+              @click="toggleTransliteration()"
+              :aria-pressed="settings.showTransliteration"
+              class="px-3 py-1.5 rounded-lg border text-sm font-semibold cursor-pointer"
+              :class="settings.showTransliteration ? 'bg-peacock-soft text-peacock-soft-ink border-peacock' : 'bg-surface text-ink border-border-control'"
+            >
+              <span x-text="settings.showTransliteration ? 'Roman hint: On' : 'Roman hint: Off'"></span>
+            </button>
+          </div>
         </div>
 
         <template x-if="currentTyping">
@@ -779,14 +791,15 @@
               <p x-show="typingResult?.scriptHint" class="text-xs font-medium mt-1" x-text="typingResult?.scriptHint"></p>
               <p class="text-sm mt-2">
                 <span class="font-hindi text-xl font-semibold" lang="hi" x-text="currentTyping.devanagari"></span>
-                <span x-text="' · ' + currentTyping.transliteration + ' — ' + currentTyping.english"></span>
+                <span x-show="settings.showTransliteration || settings.typingDirection === 'hi-to-tr' || settings.typingDirection === 'en-to-tr'" x-text="' · ' + currentTyping.transliteration"></span>
+                <span x-text="' — ' + currentTyping.english"></span>
               </p>
 
               <template x-if="sentenceFor(currentTyping.id)">
                 <div class="mt-3 pt-3 border-t border-current/25 text-ink">
                   <p class="text-xs font-semibold uppercase tracking-wide text-ink-muted mb-1">In a sentence</p>
                   <p class="font-hindi text-lg font-semibold" lang="hi" x-text="sentenceFor(currentTyping.id).devanagari"></p>
-                  <p class="text-sm text-ink-muted" x-text="sentenceFor(currentTyping.id).transliteration"></p>
+                  <p x-show="settings.showTransliteration" class="text-sm text-ink-muted" x-text="sentenceFor(currentTyping.id).transliteration"></p>
                   <p class="text-sm font-medium text-ink" x-text="sentenceFor(currentTyping.id).english"></p>
                   <p class="text-[11px] text-ink-muted mt-1">
                     <template x-if="sentenceFor(currentTyping.id).url">
@@ -843,9 +856,20 @@
       <!-- VIEW 4: WORD BANK                                                -->
       <!-- ================================================================ -->
       <section x-show="view === 'words'" x-cloak aria-label="Hindi word bank">
-        <div class="mb-4">
-          <h1 id="main-heading-words" tabindex="-1" class="text-2xl font-bold tracking-tight text-ink mb-1">Word Bank</h1>
-          <p class="text-sm text-ink-muted" x-text="activeDataset.title + ' · ' + filteredWordBank.length + ' shown'"></p>
+        <div class="flex flex-wrap items-start justify-between gap-2.5 mb-4">
+          <div>
+            <h1 id="main-heading-words" tabindex="-1" class="text-2xl font-bold tracking-tight text-ink mb-1">Word Bank</h1>
+            <p class="text-sm text-ink-muted" x-text="activeDataset.title + ' · ' + filteredWordBank.length + ' shown'"></p>
+          </div>
+          <button
+            type="button"
+            @click="toggleTransliteration()"
+            :aria-pressed="settings.showTransliteration"
+            class="px-3 py-1.5 rounded-lg border text-sm font-semibold cursor-pointer shrink-0"
+            :class="settings.showTransliteration ? 'bg-peacock-soft text-peacock-soft-ink border-peacock' : 'bg-surface text-ink border-border-control'"
+          >
+            <span x-text="settings.showTransliteration ? 'Roman hint: On' : 'Roman hint: Off'"></span>
+          </button>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
@@ -885,7 +909,7 @@
               <div class="flex items-start justify-between gap-3">
                 <div class="min-w-0">
                   <p class="font-hindi text-2xl font-bold text-ink" lang="hi" x-text="word.devanagari"></p>
-                  <p class="text-sm font-medium text-saffron-soft-ink" x-text="word.transliteration"></p>
+                  <p x-show="settings.showTransliteration" class="text-sm font-medium text-saffron-soft-ink" x-text="word.transliteration"></p>
                   <p class="text-base font-semibold text-ink mt-0.5" x-text="word.english"></p>
                 </div>
                 <div class="flex flex-col items-end gap-2 shrink-0">
@@ -934,7 +958,7 @@
                   <summary class="text-xs font-semibold text-peacock cursor-pointer py-1">Example sentence</summary>
                   <div class="mt-1.5 space-y-0.5">
                     <p class="font-hindi text-lg font-semibold text-ink" lang="hi" x-text="sentenceFor(word.id).devanagari"></p>
-                    <p class="text-xs text-ink-muted" x-text="sentenceFor(word.id).transliteration"></p>
+                    <p x-show="settings.showTransliteration" class="text-xs text-ink-muted" x-text="sentenceFor(word.id).transliteration"></p>
                     <p class="text-sm text-ink" x-text="sentenceFor(word.id).english"></p>
                     <p class="text-[11px] text-ink-muted mt-1">
                       <template x-if="sentenceFor(word.id).url">
