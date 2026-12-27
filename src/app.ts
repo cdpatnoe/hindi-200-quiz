@@ -204,19 +204,42 @@ export function createShabdaApp() {
         if (document.hidden) this.cancelWordPress();
       });
 
-      // Fallback light-dismiss for browsers without <dialog closedby="any"> (Safari)
+      // Backdrop light-dismiss:
+      // - #word-modal uses closedby="closerequest" so releasing a long-press outside the modal never
+      //   triggers native closedby="any" auto-dismiss; only a fresh pointerdown+click on the backdrop closes it.
+      // - Other dialogs with closedby="any" keep the Safari fallback below.
       const dialogs = document.querySelectorAll('dialog.app-dialog');
       dialogs.forEach((node) => {
-        if (node instanceof HTMLDialogElement && !('closedBy' in HTMLDialogElement.prototype)) {
+        if (!(node instanceof HTMLDialogElement)) return;
+        const isOutsideDialog = (event: MouseEvent) => {
+          const rect = node.getBoundingClientRect();
+          return !(
+            rect.top <= event.clientY &&
+            event.clientY <= rect.top + rect.height &&
+            rect.left <= event.clientX &&
+            event.clientX <= rect.left + rect.width
+          );
+        };
+        if (node.id === 'word-modal') {
+          let pointerDownOnBackdrop = false;
+          node.addEventListener('pointerdown', (event) => {
+            pointerDownOnBackdrop = event.target === node && isOutsideDialog(event);
+          });
+          node.addEventListener('click', (event) => {
+            const shouldClose =
+              pointerDownOnBackdrop && event.target === node && isOutsideDialog(event);
+            pointerDownOnBackdrop = false;
+            if (shouldClose) node.close();
+          });
+          node.addEventListener('close', () => {
+            pointerDownOnBackdrop = false;
+          });
+          return;
+        }
+        if (!('closedBy' in HTMLDialogElement.prototype)) {
           node.addEventListener('click', (event) => {
             if (event.target !== node) return;
-            const rect = node.getBoundingClientRect();
-            const inside =
-              rect.top <= event.clientY &&
-              event.clientY <= rect.top + rect.height &&
-              rect.left <= event.clientX &&
-              event.clientX <= rect.left + rect.width;
-            if (!inside) node.close();
+            if (isOutsideDialog(event)) node.close();
           });
         }
       });

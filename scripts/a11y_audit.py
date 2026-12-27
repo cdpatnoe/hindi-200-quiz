@@ -243,6 +243,35 @@ def main():
                 run_axe(page, f"desktop-{scheme}:quiz-answered", violations, incomplete)
 
                 if scheme == "light":
+                    # Regression test: long-pressing a word outside the modal on desktop must keep
+                    # #word-modal open when releasing the trackpad/mouse, while a fresh backdrop click closes it.
+                    first_word_btn = page.locator('.sentence-word-btn').first
+                    first_word_btn.scroll_into_view_if_needed()
+                    box = first_word_btn.bounding_box()
+                    if box:
+                        cx = box["x"] + box["width"] / 2
+                        cy = box["y"] + box["height"] / 2
+                        page.mouse.move(cx, cy)
+                        page.mouse.down()
+                        page.wait_for_timeout(550)
+                        open_before_release = page.evaluate("() => Boolean(document.querySelector('#word-modal[open]'))")
+                        page.mouse.up()
+                        page.wait_for_timeout(200)
+                        open_after_release = page.evaluate("() => Boolean(document.querySelector('#word-modal[open]'))")
+                        if not open_before_release or not open_after_release:
+                            extra_issues.append((
+                                "desktop-light:word-modal-release",
+                                {"openBeforeRelease": open_before_release, "openAfterRelease": open_after_release},
+                            ))
+                        else:
+                            # Deliberate click on backdrop closes modal cleanly
+                            page.mouse.click(10, 10)
+                            page.wait_for_timeout(150)
+                            still_open = page.evaluate("() => Boolean(document.querySelector('#word-modal[open]'))")
+                            if still_open:
+                                extra_issues.append(("desktop-light:word-modal-backdrop-close", "did not close on backdrop click"))
+                                page.keyboard.press("Escape")
+                                page.wait_for_timeout(150)
                     # Test keyboard Tab -> Skip Link visible & focusable
                     page.goto(base_url, wait_until="networkidle")
                     page.keyboard.press("Tab")
