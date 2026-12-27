@@ -414,13 +414,15 @@
                 </div>
               </template>
 
-              <button
-                type="button"
-                @click="nextQuizQuestion()"
-                class="mt-4 w-full sm:w-auto px-6 py-2.5 rounded-xl bg-saffron hover:bg-saffron-hover text-saffron-ink font-bold text-sm cursor-pointer"
-              >
-                <span x-text="quizIndex + 1 >= quizQuestions.length ? 'Finish session' : 'Next question →'"></span>
-              </button>
+              <div class="mt-6 pt-3 border-t border-current/20 flex justify-end">
+                <button
+                  type="button"
+                  @click="nextQuizQuestion()"
+                  class="px-6 py-2.5 rounded-xl bg-saffron hover:bg-saffron-hover text-saffron-ink font-bold text-sm cursor-pointer"
+                >
+                  <span x-text="quizIndex + 1 >= quizQuestions.length ? 'Finish session' : 'Next question →'"></span>
+                </button>
+              </div>
             </div>
           </article>
         </template>
@@ -797,13 +799,15 @@
                 </div>
               </template>
 
-              <button
-                type="button"
-                @click="nextTypingWord()"
-                class="mt-4 px-6 py-2.5 rounded-xl bg-saffron hover:bg-saffron-hover text-saffron-ink font-bold text-sm cursor-pointer"
-              >
-                <span x-text="typingIndex + 1 >= typingQueue.length ? 'Finish test' : 'Next word →'"></span>
-              </button>
+              <div class="mt-6 pt-3 border-t border-current/20 flex justify-end">
+                <button
+                  type="button"
+                  @click="nextTypingWord()"
+                  class="px-6 py-2.5 rounded-xl bg-saffron hover:bg-saffron-hover text-saffron-ink font-bold text-sm cursor-pointer"
+                >
+                  <span x-text="typingIndex + 1 >= typingQueue.length ? 'Finish test' : 'Next word →'"></span>
+                </button>
+              </div>
             </div>
           </article>
         </template>
