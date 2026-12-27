@@ -203,13 +203,13 @@
       <section x-show="view === 'quiz'" aria-label="Multiple choice quiz">
         <!-- Controls row -->
         <div class="flex flex-wrap items-center justify-between gap-2.5 mb-4">
-          <div class="flex items-center gap-2">
-            <label for="quiz-direction-select" class="text-sm font-semibold text-ink-muted">Prompt</label>
+          <div class="flex flex-wrap items-center gap-2 min-w-0 max-w-full">
+            <label for="quiz-direction-select" class="text-sm font-semibold text-ink-muted shrink-0">Prompt</label>
             <select
               id="quiz-direction-select"
               x-model="settings.quizDirection"
               @change="setQuizDirection(settings.quizDirection)"
-              class="rounded-lg border border-border-control bg-surface text-ink px-3 py-1.5 text-sm font-medium"
+              class="max-w-full min-w-0 rounded-lg border border-border-control bg-surface text-ink px-3 py-1.5 text-sm font-medium"
             >
               <option value="hi-to-en">Hindi → English</option>
               <option value="en-to-hi">English → Hindi script</option>
@@ -633,13 +633,13 @@
       <!-- ================================================================ -->
       <section x-show="view === 'typing'" x-cloak aria-label="Typing and Devanagari script test">
         <div class="flex flex-wrap items-center justify-between gap-2.5 mb-4">
-          <div class="flex items-center gap-2">
-            <label for="typing-direction-select" class="text-sm font-semibold text-ink-muted">Mode</label>
+          <div class="flex flex-wrap items-center gap-2 min-w-0 max-w-full">
+            <label for="typing-direction-select" class="text-sm font-semibold text-ink-muted shrink-0">Mode</label>
             <select
               id="typing-direction-select"
               x-model="settings.typingDirection"
               @change="setTypingDirection(settings.typingDirection)"
-              class="rounded-lg border border-border-control bg-surface text-ink px-3 py-1.5 text-sm font-medium"
+              class="max-w-full min-w-0 rounded-lg border border-border-control bg-surface text-ink px-3 py-1.5 text-sm font-medium"
             >
               <option value="hi-to-en">Hindi → Type English</option>
               <option value="hi-to-tr">Script → Type Transliteration</option>
@@ -941,7 +941,7 @@
                   type="button"
                   @click="speakWord(word, 0.68)"
                   class="px-3 py-1.5 rounded-lg border border-border-control bg-surface-subtle text-ink text-xs font-semibold cursor-pointer"
-                  :aria-label="'Listen slowly to ' + word.english"
+                  :aria-label="'Slow audio for ' + word.english"
                 >
                   Slow
                 </button>
