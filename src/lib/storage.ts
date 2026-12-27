@@ -1,7 +1,11 @@
 import type {
+  ActiveSessions,
   AppSettings,
   HindiWord,
   PartOfSpeech,
+  SavedQueueSession,
+  SavedQuizSession,
+  SavedSessionSummary,
   StoredState,
   StudyStats,
   WordDataset,
@@ -50,6 +54,88 @@ export function getDefaultState(): StoredState {
     customDataset: null,
     recentWordIds: [],
     consecutiveWrong: 0,
+    activeSessions: {},
+  };
+}
+
+function sanitizeSummary(raw: unknown): SavedSessionSummary {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    return { answered: 0, correct: 0, missedIds: [] };
+  }
+  const obj = raw as Partial<SavedSessionSummary>;
+  const answered =
+    typeof obj.answered === 'number' && Number.isFinite(obj.answered)
+      ? Math.max(0, Math.round(obj.answered))
+      : 0;
+  const correct =
+    typeof obj.correct === 'number' && Number.isFinite(obj.correct)
+      ? Math.min(answered, Math.max(0, Math.round(obj.correct)))
+      : 0;
+  const missedIds = Array.isArray(obj.missedIds)
+    ? obj.missedIds.filter((id): id is number => typeof id === 'number' && Number.isFinite(id)).slice(-200)
+    : [];
+  return { answered, correct, missedIds };
+}
+
+function sanitizeQuizSession(raw: unknown): SavedQuizSession | null {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const obj = raw as Partial<SavedQuizSession>;
+  if (!Array.isArray(obj.questions) || obj.questions.length === 0) return null;
+  const validDirs = new Set(['hi-to-en', 'en-to-hi', 'hi-to-tr']);
+  const questions = obj.questions
+    .filter((q): q is SavedQuizSession['questions'][number] => {
+      if (!q || typeof q !== 'object' || Array.isArray(q)) return false;
+      const cand = q as Partial<SavedQuizSession['questions'][number]>;
+      return (
+        typeof cand.wordId === 'number' &&
+        Number.isFinite(cand.wordId) &&
+        typeof cand.direction === 'string' &&
+        validDirs.has(cand.direction) &&
+        Array.isArray(cand.choiceIds) &&
+        cand.choiceIds.length >= 2 &&
+        cand.choiceIds.every((id) => typeof id === 'number' && Number.isFinite(id))
+      );
+    })
+    .slice(0, 200);
+  if (questions.length === 0) return null;
+  const index =
+    typeof obj.index === 'number' && Number.isFinite(obj.index) ? Math.round(obj.index) : 0;
+  if (index < 0 || index >= questions.length) return null;
+  const answered = typeof obj.answered === 'boolean' ? obj.answered : false;
+  const correct = answered && typeof obj.correct === 'boolean' ? obj.correct : false;
+  const selectedId =
+    answered && typeof obj.selectedId === 'number' && Number.isFinite(obj.selectedId)
+      ? obj.selectedId
+      : null;
+  const summary = sanitizeSummary(obj.summary);
+  // Only resume sessions that actually have progress
+  if (index === 0 && summary.answered === 0 && !answered) return null;
+  return { questions, index, selectedId, answered, correct, summary };
+}
+
+function sanitizeQueueSession(raw: unknown): SavedQueueSession | null {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const obj = raw as Partial<SavedQueueSession>;
+  if (!Array.isArray(obj.wordIds) || obj.wordIds.length === 0) return null;
+  const wordIds = obj.wordIds
+    .filter((id): id is number => typeof id === 'number' && Number.isFinite(id))
+    .slice(0, 200);
+  if (wordIds.length === 0) return null;
+  const index =
+    typeof obj.index === 'number' && Number.isFinite(obj.index) ? Math.round(obj.index) : 0;
+  if (index < 0 || index >= wordIds.length) return null;
+  const summary = sanitizeSummary(obj.summary);
+  if (index === 0 && summary.answered === 0) return null;
+  return { wordIds, index, summary };
+}
+
+export function sanitizeActiveSessions(raw: unknown): ActiveSessions {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+  const obj = raw as Partial<ActiveSessions>;
+  return {
+    quiz: sanitizeQuizSession(obj.quiz),
+    flashcards: sanitizeQueueSession(obj.flashcards),
+    typing: sanitizeQueueSession(obj.typing),
   };
 }
 
@@ -153,6 +239,7 @@ export function loadStoredState(): StoredState {
         typeof parsed.consecutiveWrong === 'number' && Number.isFinite(parsed.consecutiveWrong)
           ? Math.max(0, Math.round(parsed.consecutiveWrong))
           : 0,
+      activeSessions: sanitizeActiveSessions(parsed.activeSessions),
     };
   } catch {
     return fallback;

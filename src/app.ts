@@ -36,6 +36,7 @@ import {
 } from './lib/storage';
 import { checkTypingAnswer, normalizeDevanagari, splitDevanagariAksharas } from './lib/typing';
 import type {
+  ActiveSessions,
   AppSettings,
   AppView,
   CategoryFilter,
@@ -261,9 +262,10 @@ export function createShabdaApp() {
       }
 
       document.title = VIEW_TITLES[this.view];
-      this.startQuizSession();
-      this.startFlashSession();
-      this.startTypingSession();
+      const restored = this.restoreSavedSessions(initial.activeSessions);
+      if (!restored.quiz) this.startQuizSession();
+      if (!restored.flashcards) this.startFlashSession();
+      if (!restored.typing) this.startTypingSession();
     },
 
     // Computed helpers
@@ -356,6 +358,62 @@ export function createShabdaApp() {
 
     // Persistence & feedback
     persist() {
+      const hasQuizProgress =
+        this.quizQuestions.length > 0 &&
+        this.quizIndex < this.quizQuestions.length &&
+        (this.quizIndex > 0 || (this.quizSummary?.answered ?? 0) > 0 || this.quizAnswered);
+      const hasFlashProgress =
+        this.flashQueue.length > 0 &&
+        this.flashIndex < this.flashQueue.length &&
+        (this.flashIndex > 0 || (this.flashSummary?.answered ?? 0) > 0);
+      const hasTypingProgress =
+        this.typingQueue.length > 0 &&
+        this.typingIndex < this.typingQueue.length &&
+        (this.typingIndex > 0 || (this.typingSummary?.answered ?? 0) > 0);
+
+      const activeSessions: ActiveSessions = {
+        quiz: hasQuizProgress
+          ? {
+              questions: this.quizQuestions.map((q) => ({
+                wordId: q.word.id,
+                direction: q.direction,
+                choiceIds: q.choices.map((c) => c.id),
+              })),
+              index: this.quizIndex,
+              selectedId: this.quizSelectedId,
+              answered: this.quizAnswered,
+              correct: this.quizCorrect,
+              summary: {
+                answered: this.quizSummary?.answered ?? 0,
+                correct: this.quizSummary?.correct ?? 0,
+                missedIds: (this.quizSummary?.missed ?? []).map((w) => w.id),
+              },
+            }
+          : null,
+        flashcards: hasFlashProgress
+          ? {
+              wordIds: this.flashQueue.map((w) => w.id),
+              index: this.flashIndex,
+              summary: {
+                answered: this.flashSummary?.answered ?? 0,
+                correct: this.flashSummary?.correct ?? 0,
+                missedIds: (this.flashSummary?.missed ?? []).map((w) => w.id),
+              },
+            }
+          : null,
+        typing: hasTypingProgress
+          ? {
+              wordIds: this.typingQueue.map((w) => w.id),
+              index: this.typingIndex,
+              summary: {
+                answered: this.typingSummary?.answered ?? 0,
+                correct: this.typingSummary?.correct ?? 0,
+                missedIds: (this.typingSummary?.missed ?? []).map((w) => w.id),
+              },
+            }
+          : null,
+      };
+
       const snapshot: StoredState = {
         progress: this.progress,
         stats: this.stats,
@@ -363,8 +421,97 @@ export function createShabdaApp() {
         customDataset: this.customDataset,
         recentWordIds: this.recentWordIds,
         consecutiveWrong: this.consecutiveWrong,
+        activeSessions,
       };
       saveStoredState(snapshot);
+    },
+
+    restoreSavedSessions(saved: ActiveSessions | undefined): {
+      quiz: boolean;
+      flashcards: boolean;
+      typing: boolean;
+    } {
+      const result = { quiz: false, flashcards: false, typing: false };
+      if (!saved) return result;
+      const byId = new Map<number, HindiWord>(this.words.map((w) => [w.id, w]));
+      const resolveMissed = (ids: number[]) =>
+        ids.map((id) => byId.get(id)).filter((w): w is HindiWord => Boolean(w));
+
+      if (saved.quiz) {
+        const questions: QuizQuestion[] = [];
+        let valid = true;
+        for (const q of saved.quiz.questions) {
+          const word = byId.get(q.wordId);
+          const choices = q.choiceIds
+            .map((id) => byId.get(id))
+            .filter((w): w is HindiWord => Boolean(w));
+          if (!word || choices.length < 2) {
+            valid = false;
+            break;
+          }
+          questions.push({ word, direction: q.direction, choices });
+        }
+        if (valid && saved.quiz.index >= 0 && saved.quiz.index < questions.length) {
+          this.quizQuestions = questions;
+          this.quizIndex = saved.quiz.index;
+          this.quizSelectedId = saved.quiz.selectedId;
+          this.quizAnswered = saved.quiz.answered;
+          this.quizCorrect = saved.quiz.correct;
+          this.quizSummary = {
+            answered: saved.quiz.summary.answered,
+            correct: saved.quiz.summary.correct,
+            missed: resolveMissed(saved.quiz.summary.missedIds),
+          };
+          result.quiz = true;
+        }
+      }
+
+      if (saved.flashcards) {
+        const queue = saved.flashcards.wordIds
+          .map((id) => byId.get(id))
+          .filter((w): w is HindiWord => Boolean(w));
+        if (
+          queue.length === saved.flashcards.wordIds.length &&
+          saved.flashcards.index >= 0 &&
+          saved.flashcards.index < queue.length
+        ) {
+          this.flashQueue = queue;
+          this.flashIndex = saved.flashcards.index;
+          this.flashRevealed = false;
+          this.flashSummary = {
+            answered: saved.flashcards.summary.answered,
+            correct: saved.flashcards.summary.correct,
+            missed: resolveMissed(saved.flashcards.summary.missedIds),
+          };
+          result.flashcards = true;
+        }
+      }
+
+      if (saved.typing) {
+        const queue = saved.typing.wordIds
+          .map((id) => byId.get(id))
+          .filter((w): w is HindiWord => Boolean(w));
+        if (
+          queue.length === saved.typing.wordIds.length &&
+          saved.typing.index >= 0 &&
+          saved.typing.index < queue.length
+        ) {
+          this.typingQueue = queue;
+          this.typingIndex = saved.typing.index;
+          this.typingInput = '';
+          this.typingResult = null;
+          this.typingShowHint = false;
+          this.typingSummary = {
+            answered: saved.typing.summary.answered,
+            correct: saved.typing.summary.correct,
+            missed: resolveMissed(saved.typing.summary.missedIds),
+          };
+          this.buildScriptTiles();
+          result.typing = true;
+        }
+      }
+
+      return result;
     },
 
     recordWordOutcome(wordId: number, isCorrect: boolean) {
@@ -441,31 +588,31 @@ export function createShabdaApp() {
 
     setCategoryFilter(filter: CategoryFilter) {
       this.settings.categoryFilter = filter;
-      this.persist();
       this.startQuizSession();
       this.startFlashSession();
       this.startTypingSession();
+      this.persist();
       this.announce(`Word filter updated to ${this.categoryLabel(filter)}.`);
     },
 
     setQuizDirection(direction: QuizDirection) {
       this.settings.quizDirection = direction;
-      this.persist();
       this.startQuizSession();
+      this.persist();
     },
 
     setTypingDirection(direction: TypingDirection) {
       this.settings.typingDirection = direction;
-      this.persist();
       this.startTypingSession();
+      this.persist();
     },
 
     setQuizLength(length: QuizLength) {
       this.settings.quizLength = length;
-      this.persist();
       this.startQuizSession();
       this.startFlashSession();
       this.startTypingSession();
+      this.persist();
     },
 
     setDailyGoal(goal: number) {
@@ -1020,6 +1167,7 @@ export function createShabdaApp() {
       if (this.quizIndex + 1 >= this.quizQuestions.length) {
         this.quizIndex = this.quizQuestions.length;
         this.quizAnswered = false;
+        this.persist();
         this.announce(
           `Quiz complete. You got ${this.quizSummary?.correct ?? 0} of ${this.quizSummary?.answered ?? 0} correct.`,
         );
@@ -1031,18 +1179,19 @@ export function createShabdaApp() {
           const [boostQ] = buildQuizQuestions(this.words, [boost], this.settings.quizDirection);
           if (boostQ) {
             this.quizQuestions[this.quizIndex] = boostQ;
-            this.persist();
           }
         }
         this.quizSelectedId = null;
         this.quizAnswered = false;
         this.quizCorrect = false;
+        this.persist();
       }
     },
 
     retryMissedQuiz() {
       if (!this.quizSummary || this.quizSummary.missed.length === 0) return;
       this.startQuizSession([...this.quizSummary.missed]);
+      this.persist();
     },
 
     // Flashcard actions
@@ -1107,6 +1256,7 @@ export function createShabdaApp() {
     retryMissedFlash() {
       if (!this.flashSummary || this.flashSummary.missed.length === 0) return;
       this.startFlashSession([...this.flashSummary.missed]);
+      this.persist();
     },
 
     // Typing & Devanagari Script Test actions
@@ -1227,6 +1377,7 @@ export function createShabdaApp() {
       this.clearSpokenFeedback();
       if (this.typingIndex + 1 >= this.typingQueue.length) {
         this.typingIndex = this.typingQueue.length;
+        this.persist();
         this.announce(
           `Typing test complete. ${this.typingSummary?.correct ?? 0} of ${this.typingSummary?.answered ?? 0} correct.`,
         );
@@ -1236,12 +1387,12 @@ export function createShabdaApp() {
         const boost = this.pickMidSessionConfidenceWord(usedIds);
         if (boost) {
           this.typingQueue[this.typingIndex] = boost;
-          this.persist();
         }
         this.typingInput = '';
         this.typingResult = null;
         this.typingShowHint = false;
         this.buildScriptTiles();
+        this.persist();
         window.setTimeout(() => {
           const inputEl = document.getElementById('typing-answer-input');
           if (inputEl instanceof HTMLInputElement) {
@@ -1254,6 +1405,7 @@ export function createShabdaApp() {
     retryMissedTyping() {
       if (!this.typingSummary || this.typingSummary.missed.length === 0) return;
       this.startTypingSession([...this.typingSummary.missed]);
+      this.persist();
     },
 
     typingHintText(): string {
@@ -1338,10 +1490,10 @@ export function createShabdaApp() {
         this.progress = {};
         this.recentWordIds = [];
         this.consecutiveWrong = 0;
-        this.persist();
         this.startQuizSession();
         this.startFlashSession();
         this.startTypingSession();
+        this.persist();
         this.importIsError = false;
         this.importMessage = `Loaded "${result.dataset.title}" (${result.dataset.words.length} words).`;
         this.announce(this.importMessage);
@@ -1358,10 +1510,10 @@ export function createShabdaApp() {
       this.progress = {};
       this.recentWordIds = [];
       this.consecutiveWrong = 0;
-      this.persist();
       this.startQuizSession();
       this.startFlashSession();
       this.startTypingSession();
+      this.persist();
       this.importIsError = false;
       this.importMessage = 'Restored the bundled 200 Hindi words list.';
       this.announce(this.importMessage);
@@ -1396,10 +1548,10 @@ export function createShabdaApp() {
       this.stats = getDefaultStats();
       this.recentWordIds = [];
       this.consecutiveWrong = 0;
-      this.persist();
       this.startQuizSession();
       this.startFlashSession();
       this.startTypingSession();
+      this.persist();
       this.announce('All study progress has been reset.');
     },
 

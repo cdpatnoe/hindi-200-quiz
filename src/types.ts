@@ -62,6 +62,37 @@ export interface AppSettings {
   hoverToPlay: boolean;
 }
 
+export interface SavedSessionSummary {
+  answered: number;
+  correct: number;
+  missedIds: number[];
+}
+
+export interface SavedQuizSession {
+  questions: Array<{
+    wordId: number;
+    direction: 'hi-to-en' | 'en-to-hi' | 'hi-to-tr';
+    choiceIds: number[];
+  }>;
+  index: number;
+  selectedId: number | null;
+  answered: boolean;
+  correct: boolean;
+  summary: SavedSessionSummary;
+}
+
+export interface SavedQueueSession {
+  wordIds: number[];
+  index: number;
+  summary: SavedSessionSummary;
+}
+
+export interface ActiveSessions {
+  quiz?: SavedQuizSession | null;
+  flashcards?: SavedQueueSession | null;
+  typing?: SavedQueueSession | null;
+}
+
 export interface StoredState {
   progress: Record<number, WordProgress>;
   stats: StudyStats;
@@ -69,6 +100,7 @@ export interface StoredState {
   customDataset: WordDataset | null;
   recentWordIds?: number[];
   consecutiveWrong?: number;
+  activeSessions?: ActiveSessions;
 }
 
 export interface QuizQuestion {

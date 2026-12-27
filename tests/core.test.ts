@@ -10,7 +10,7 @@ import {
   getMasteryLabel,
 } from '../src/lib/quiz';
 import { compareSpokenHindi } from '../src/lib/speech';
-import { validateWordDataset } from '../src/lib/storage';
+import { sanitizeActiveSessions, validateWordDataset } from '../src/lib/storage';
 import {
   checkTypingAnswer,
   normalizeDevanagari,
@@ -228,5 +228,62 @@ describe('Custom JSON validator', () => {
   it('rejects malformed or too-small payloads cleanly', () => {
     assert.equal(validateWordDataset({ words: [] }).ok, false);
     assert.equal(validateWordDataset('not-json').ok, false);
+  });
+});
+
+describe('Active session persistence sanitizer', () => {
+  it('keeps valid mid-session Quiz/Flashcard/Typing snapshots and discards unstarted, finished, or corrupt ones', () => {
+    const cleaned = sanitizeActiveSessions({
+      quiz: {
+        questions: [
+          { wordId: 1, direction: 'hi-to-en', choiceIds: [1, 2, 3, 4] },
+          { wordId: 2, direction: 'en-to-hi', choiceIds: [1, 2, 3, 4] },
+        ],
+        index: 1,
+        selectedId: null,
+        answered: false,
+        correct: false,
+        summary: { answered: 1, correct: 1, missedIds: [] },
+      },
+      // Unstarted flashcard session should be ignored so reload gives a fresh draw
+      flashcards: {
+        wordIds: [1, 2, 3],
+        index: 0,
+        summary: { answered: 0, correct: 0, missedIds: [] },
+      },
+      // Completed typing session (index === length) should be ignored
+      typing: {
+        wordIds: [1, 2],
+        index: 2,
+        summary: { answered: 2, correct: 1, missedIds: [2] },
+      },
+    });
+    assert.ok(cleaned.quiz);
+    assert.equal(cleaned.quiz.index, 1);
+    assert.equal(cleaned.flashcards, null);
+    assert.equal(cleaned.typing, null);
+
+    // Corrupt payloads never throw
+    assert.deepEqual(sanitizeActiveSessions(null), {});
+    assert.deepEqual(sanitizeActiveSessions([]), {});
+    const badQuiz = sanitizeActiveSessions({
+      quiz: {
+        questions: [{ wordId: 1, direction: 'bad-dir', choiceIds: [1] }],
+        index: 0,
+        answered: true,
+        summary: { answered: 1, correct: 99, missedIds: ['oops'] },
+      },
+    });
+    assert.equal(badQuiz.quiz, null);
+
+    // Summary clamps correct <= answered
+    const clamped = sanitizeActiveSessions({
+      flashcards: {
+        wordIds: [1, 2, 3],
+        index: 1,
+        summary: { answered: 1, correct: 5, missedIds: [2] },
+      },
+    });
+    assert.equal(clamped.flashcards?.summary.correct, 1);
   });
 });
