@@ -58,6 +58,8 @@ export function isRecognitionSupported(): boolean {
   return getRecognitionCtor() !== null;
 }
 
+const AUDIO_CACHE_MAX = 40;
+const audioCache = new Map<string, HTMLAudioElement>();
 let activeAudio: HTMLAudioElement | null = null;
 let speakTimer: number | null = null;
 let activeVoicesChangedHandler: (() => void) | null = null;
@@ -65,6 +67,51 @@ let activeVoicesChangedHandler: (() => void) | null = null;
 function clampRate(rate: number, fallback: number): number {
   const safe = Number.isFinite(rate) ? rate : fallback;
   return Math.min(2, Math.max(0.5, safe));
+}
+
+function shouldSkipPreload(): boolean {
+  if (typeof navigator === 'undefined') return true;
+  const conn = (navigator as unknown as { connection?: { saveData?: boolean } }).connection;
+  return Boolean(conn?.saveData);
+}
+
+function getOrCreateAudio(url: string): HTMLAudioElement {
+  const existing = audioCache.get(url);
+  if (existing) {
+    // Refresh LRU order
+    audioCache.delete(url);
+    audioCache.set(url, existing);
+    return existing;
+  }
+  const audio = new Audio();
+  audio.preload = 'auto';
+  if ('preservesPitch' in audio) {
+    audio.preservesPitch = true;
+  }
+  audio.src = url;
+  audioCache.set(url, audio);
+  if (audioCache.size > AUDIO_CACHE_MAX) {
+    for (const [key, entry] of audioCache) {
+      if (audioCache.size <= AUDIO_CACHE_MAX) break;
+      if (entry === activeAudio) continue;
+      entry.onerror = null;
+      entry.onended = null;
+      audioCache.delete(key);
+    }
+  }
+  return audio;
+}
+
+export function preloadAudioUrls(urls: string[]): void {
+  if (typeof Audio === 'undefined' || shouldSkipPreload()) return;
+  for (const url of urls) {
+    if (!url || audioCache.has(url)) continue;
+    try {
+      getOrCreateAudio(url);
+    } catch {
+      // Ignore preload failures cleanly
+    }
+  }
 }
 
 export function stopSpeaking(): void {
@@ -93,7 +140,10 @@ export function stopSpeaking(): void {
   }
   if (!isSpeechSupported()) return;
   try {
-    window.speechSynthesis.cancel();
+    const synth = window.speechSynthesis;
+    if (synth.speaking || synth.pending) {
+      synth.cancel();
+    }
   } catch {
     // Ignore
   }
@@ -198,12 +248,17 @@ export function playAudioFile(
   const silent = Boolean(options?.silentOnBlocked);
   const onEnded = options?.onEnded;
 
-  const audio = new Audio(url);
-  audio.preload = 'auto';
+  const audio = getOrCreateAudio(url);
   audio.playbackRate = clampRate(rate, 1);
-  // Keep natural pitch when slowing down for shadowing
   if ('preservesPitch' in audio) {
     audio.preservesPitch = true;
+  }
+  try {
+    if (audio.readyState > 0) {
+      audio.currentTime = 0;
+    }
+  } catch {
+    // Ignore if not yet seekable
   }
 
   activeAudio = audio;
@@ -211,6 +266,7 @@ export function playAudioFile(
   audio.onerror = () => {
     if (activeAudio !== audio) return;
     activeAudio = null;
+    audioCache.delete(url);
     onEnded?.();
     if (silent) return;
     if (fallbackText) {

@@ -21,6 +21,7 @@ import {
   isSpeechSupported,
   listenHindiOnce,
   playAudioFile,
+  preloadAudioUrls,
   speakHindiTts,
   stopListening,
   type SpokenComparison,
@@ -268,6 +269,7 @@ export function createShabdaApp() {
       if (!restored.quiz) this.startQuizSession();
       if (!restored.flashcards) this.startFlashSession();
       if (!restored.typing) this.startTypingSession();
+      this.preloadActiveMedia();
     },
 
     // Computed helpers
@@ -554,6 +556,7 @@ export function createShabdaApp() {
       this.clearSpokenFeedback();
       this.view = next;
       document.title = VIEW_TITLES[next];
+      this.preloadActiveMedia();
       window.scrollTo({ top: 0, behavior: 'auto' });
       const headingId = next === 'words' ? 'main-heading-words' : 'main-heading';
       window.setTimeout(() => {
@@ -803,7 +806,7 @@ export function createShabdaApp() {
         if (document.querySelector('dialog[open]')) return;
         if (targetEl && !targetEl.isConnected) return;
         this.speakSentenceWord(rawWord, targetEl, { silentOnBlocked: true });
-      }, 180);
+      }, 100);
     },
 
     cancelWordHover() {
@@ -1020,6 +1023,41 @@ export function createShabdaApp() {
       return this.words.length * 2 + glossaryIds.size;
     },
 
+    preloadActiveMedia() {
+      if (this.customDataset) return;
+      const urls = new Set<string>();
+      const addWordBundle = (word: HindiWord | null | undefined, includeGlossary = true) => {
+        if (!word) return;
+        urls.add(`./audio/words/${word.id}.mp3`);
+        const sentence = this.sentenceFor(word.id);
+        if (sentence) {
+          urls.add(`./audio/sentences/${word.id}.mp3`);
+          if (includeGlossary) {
+            for (const tok of this.tokenizeSentence(sentence.devanagari)) {
+              if (!tok.isWord) continue;
+              const info = this.resolveWordInfo(tok.clean);
+              if (info?.audioUrl) urls.add(info.audioUrl);
+            }
+          }
+        }
+      };
+
+      if (this.view === 'quiz') {
+        addWordBundle(this.currentQuiz?.word, true);
+        addWordBundle(this.quizQuestions[this.quizIndex + 1]?.word, false);
+      } else if (this.view === 'flashcards') {
+        addWordBundle(this.currentFlash, true);
+        addWordBundle(this.flashQueue[this.flashIndex + 1], false);
+      } else if (this.view === 'typing') {
+        addWordBundle(this.currentTyping, true);
+        addWordBundle(this.typingQueue[this.typingIndex + 1], false);
+      }
+
+      if (urls.size > 0) {
+        preloadAudioUrls([...urls]);
+      }
+    },
+
     async cacheAllAudio() {
       if (this.audioCaching || !('caches' in window)) return;
       this.audioCaching = true;
@@ -1039,7 +1077,7 @@ export function createShabdaApp() {
       let failed = 0;
       this.audioCacheStatus = `Caching 0 / ${total} clips…`;
       try {
-        const cache = await caches.open('shabda-hindi-audio-v2');
+        const cache = await caches.open('shabda-hindi-audio-v3');
         const batchSize = 8;
         for (let i = 0; i < urls.length; i += batchSize) {
           const batch = urls.slice(i, i + batchSize);
@@ -1185,6 +1223,8 @@ export function createShabdaApp() {
       this.quizSummary = { answered: 0, correct: 0, missed: [] };
       if (this.quizQuestions.length === 0) {
         this.quizSummary = null;
+      } else if (this.view === 'quiz') {
+        this.preloadActiveMedia();
       }
     },
 
@@ -1238,6 +1278,7 @@ export function createShabdaApp() {
         this.quizAnswered = false;
         this.quizCorrect = false;
         this.persist();
+        this.preloadActiveMedia();
       }
     },
 
@@ -1259,6 +1300,9 @@ export function createShabdaApp() {
       this.flashIndex = 0;
       this.flashRevealed = false;
       this.flashSummary = { answered: 0, correct: 0, missed: [] };
+      if (this.view === 'flashcards' && this.flashQueue.length > 0) {
+        this.preloadActiveMedia();
+      }
     },
 
     toggleFlashReveal() {
@@ -1302,6 +1346,7 @@ export function createShabdaApp() {
         }
         this.persist();
         this.flashRevealed = false;
+        this.preloadActiveMedia();
         this.announce(gotIt ? 'Marked Got it. Next card.' : 'Marked Still learning. Next card.');
       }
     },
@@ -1327,6 +1372,9 @@ export function createShabdaApp() {
       this.typingShowHint = false;
       this.typingSummary = { answered: 0, correct: 0, missed: [] };
       this.buildScriptTiles();
+      if (this.view === 'typing' && this.typingQueue.length > 0) {
+        this.preloadActiveMedia();
+      }
     },
 
     buildScriptTiles() {
@@ -1446,6 +1494,7 @@ export function createShabdaApp() {
         this.typingShowHint = false;
         this.buildScriptTiles();
         this.persist();
+        this.preloadActiveMedia();
         window.setTimeout(() => {
           const inputEl = document.getElementById('typing-answer-input');
           if (inputEl instanceof HTMLInputElement) {
