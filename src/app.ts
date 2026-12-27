@@ -88,6 +88,7 @@ export function createShabdaApp() {
   let activeWordEl: HTMLElement | null = null;
   let playingWordTimer: number | null = null;
   let playingWordEl: HTMLElement | null = null;
+  let hoverWordTimer: number | null = null;
 
   return {
     // Metadata
@@ -555,10 +556,15 @@ export function createShabdaApp() {
       };
     },
 
-    speakSentenceWord(rawWord: string, el?: EventTarget | null) {
+    speakSentenceWord(
+      rawWord: string,
+      el?: EventTarget | null,
+      options?: { silentOnBlocked?: boolean },
+    ) {
       const item = this.resolveWordInfo(rawWord);
       if (!item) return;
-      this.audioError = '';
+      const silent = Boolean(options?.silentOnBlocked);
+      if (!silent) this.audioError = '';
       if (playingWordTimer !== null) {
         window.clearTimeout(playingWordTimer);
         playingWordTimer = null;
@@ -578,21 +584,65 @@ export function createShabdaApp() {
           playingWordTimer = null;
         }, 550);
       }
-      const onError = (msg: string) => {
-        this.audioError = msg;
-        this.announce(msg);
-      };
+      const onError = silent
+        ? undefined
+        : (msg: string) => {
+            this.audioError = msg;
+            this.announce(msg);
+          };
       if (item.audioUrl) {
-        playAudioFile(item.audioUrl, 1, item.word, onError);
-      } else {
+        playAudioFile(item.audioUrl, 1, silent ? undefined : item.word, onError, {
+          silentOnBlocked: silent,
+        });
+      } else if (!silent) {
         speakHindiTts(item.word, 0.88, onError);
       }
+    },
+
+    startWordHover(event: PointerEvent, rawWord: string) {
+      if (!this.settings.hoverToPlay) return;
+      if (event.pointerType !== 'mouse') return;
+      if (event.buttons !== 0) return;
+      if (this.isListening || document.querySelector('dialog[open]')) return;
+      this.cancelWordHover();
+      const targetEl = event.currentTarget instanceof HTMLElement ? event.currentTarget : null;
+      hoverWordTimer = window.setTimeout(() => {
+        hoverWordTimer = null;
+        if (!this.settings.hoverToPlay || this.isListening) return;
+        if (document.querySelector('dialog[open]')) return;
+        if (targetEl && !targetEl.isConnected) return;
+        this.speakSentenceWord(rawWord, targetEl, { silentOnBlocked: true });
+      }, 180);
+    },
+
+    cancelWordHover() {
+      if (hoverWordTimer !== null) {
+        window.clearTimeout(hoverWordTimer);
+        hoverWordTimer = null;
+      }
+    },
+
+    handleWordLeave() {
+      this.cancelWordHover();
+      this.cancelWordPress();
+    },
+
+    toggleHoverToPlay() {
+      this.settings.hoverToPlay = !this.settings.hoverToPlay;
+      if (!this.settings.hoverToPlay) this.cancelWordHover();
+      this.persist();
+      this.announce(
+        this.settings.hoverToPlay
+          ? 'Hover pronunciation enabled for desktop.'
+          : 'Hover pronunciation disabled.',
+      );
     },
 
     startWordPress(event: PointerEvent, rawWord: string) {
       if (!event.isPrimary) return;
       if (event.pointerType === 'mouse' && event.button !== 0) return;
       suppressWordClickUntil = 0;
+      this.cancelWordHover();
       this.cancelWordPress();
       wordPressStart = { x: event.clientX, y: event.clientY };
       const targetEl = event.currentTarget instanceof HTMLElement ? event.currentTarget : null;
@@ -621,6 +671,7 @@ export function createShabdaApp() {
     },
 
     cancelWordPress() {
+      this.cancelWordHover();
       if (wordPressTimer !== null) {
         window.clearTimeout(wordPressTimer);
         wordPressTimer = null;
@@ -632,6 +683,7 @@ export function createShabdaApp() {
     },
 
     handleWordClick(event: MouseEvent, rawWord: string) {
+      this.cancelWordHover();
       this.cancelWordPress();
       if (suppressWordClickUntil > Date.now()) {
         suppressWordClickUntil = 0;

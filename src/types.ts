@@ -59,6 +59,7 @@ export interface AppSettings {
   quizLength: QuizLength;
   categoryFilter: CategoryFilter;
   dailyGoal: number;
+  hoverToPlay: boolean;
 }
 
 export interface StoredState {

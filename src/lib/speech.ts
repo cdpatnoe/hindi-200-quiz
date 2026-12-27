@@ -192,8 +192,10 @@ export function playAudioFile(
   rate = 1,
   fallbackText?: string,
   onError?: (message: string) => void,
+  options?: { silentOnBlocked?: boolean },
 ): void {
   stopSpeaking();
+  const silent = Boolean(options?.silentOnBlocked);
 
   const audio = new Audio(url);
   audio.preload = 'auto';
@@ -208,6 +210,7 @@ export function playAudioFile(
   audio.onerror = () => {
     if (activeAudio !== audio) return;
     activeAudio = null;
+    if (silent) return;
     if (fallbackText) {
       speakHindiTts(fallbackText, Math.min(1, clampRate(rate, 1) * 0.88), onError);
     } else {
@@ -227,6 +230,7 @@ export function playAudioFile(
       playPromise.catch(() => {
         if (activeAudio !== audio) return;
         activeAudio = null;
+        if (silent) return;
         if (fallbackText) {
           speakHindiTts(fallbackText, Math.min(1, clampRate(rate, 1) * 0.88), onError);
         } else {
@@ -237,6 +241,7 @@ export function playAudioFile(
   } catch {
     if (activeAudio !== audio) return;
     activeAudio = null;
+    if (silent) return;
     if (fallbackText) {
       speakHindiTts(fallbackText, Math.min(1, clampRate(rate, 1) * 0.88), onError);
     } else {

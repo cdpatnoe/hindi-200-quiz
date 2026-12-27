@@ -27,6 +27,7 @@ export function getDefaultSettings(): AppSettings {
     quizLength: 10,
     categoryFilter: 'all',
     dailyGoal: 20,
+    hoverToPlay: true,
   };
 }
 
@@ -120,6 +121,10 @@ export function loadStoredState(): StoredState {
           typeof mergedSettings.showTransliteration === 'boolean'
             ? mergedSettings.showTransliteration
             : fallback.settings.showTransliteration,
+        hoverToPlay:
+          typeof mergedSettings.hoverToPlay === 'boolean'
+            ? mergedSettings.hoverToPlay
+            : fallback.settings.hoverToPlay,
         quizDirection: validQuizDirs.includes(mergedSettings.quizDirection)
           ? mergedSettings.quizDirection
           : fallback.settings.quizDirection,

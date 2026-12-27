@@ -376,7 +376,7 @@
                     <template x-for="(tok, ti) in tokenizeSentence(sentenceFor(currentQuiz.word.id).devanagari)" :key="ti + '-' + tok.text">
                       <span class="inline-flex items-center">
                         <template x-if="tok.isWord">
-                          <button type="button" @pointerdown="startWordPress($event, tok.clean)" @pointermove="moveWordPress($event)" @pointerup="cancelWordPress()" @pointerleave="cancelWordPress()" @pointercancel="cancelWordPress()" @click="handleWordClick($event, tok.clean)" @contextmenu="handleWordContextMenu($event, tok.clean)" @keydown="handleWordKeydown($event, tok.clean)" aria-describedby="quiz-sentence-hint" class="sentence-word-btn" lang="hi" x-text="tok.text"></button>
+                          <button type="button" @pointerenter="startWordHover($event, tok.clean)" @pointerdown="startWordPress($event, tok.clean)" @pointermove="moveWordPress($event)" @pointerup="cancelWordPress()" @pointerleave="handleWordLeave()" @pointercancel="handleWordLeave()" @click="handleWordClick($event, tok.clean)" @contextmenu="handleWordContextMenu($event, tok.clean)" @keydown="handleWordKeydown($event, tok.clean)" aria-describedby="quiz-sentence-hint" class="sentence-word-btn" lang="hi" x-text="tok.text"></button>
                         </template>
                         <template x-if="!tok.isWord">
                           <span x-text="tok.text"></span>
@@ -579,7 +579,7 @@
                     <template x-for="(tok, ti) in tokenizeSentence(sentenceFor(currentFlash.id).devanagari)" :key="ti + '-' + tok.text">
                       <span class="inline-flex items-center">
                         <template x-if="tok.isWord">
-                          <button type="button" @pointerdown="startWordPress($event, tok.clean)" @pointermove="moveWordPress($event)" @pointerup="cancelWordPress()" @pointerleave="cancelWordPress()" @pointercancel="cancelWordPress()" @click="handleWordClick($event, tok.clean)" @contextmenu="handleWordContextMenu($event, tok.clean)" @keydown="handleWordKeydown($event, tok.clean)" aria-describedby="cards-sentence-hint" class="sentence-word-btn" lang="hi" x-text="tok.text"></button>
+                          <button type="button" @pointerenter="startWordHover($event, tok.clean)" @pointerdown="startWordPress($event, tok.clean)" @pointermove="moveWordPress($event)" @pointerup="cancelWordPress()" @pointerleave="handleWordLeave()" @pointercancel="handleWordLeave()" @click="handleWordClick($event, tok.clean)" @contextmenu="handleWordContextMenu($event, tok.clean)" @keydown="handleWordKeydown($event, tok.clean)" aria-describedby="cards-sentence-hint" class="sentence-word-btn" lang="hi" x-text="tok.text"></button>
                         </template>
                         <template x-if="!tok.isWord">
                           <span x-text="tok.text"></span>
@@ -862,7 +862,7 @@
                     <template x-for="(tok, ti) in tokenizeSentence(sentenceFor(currentTyping.id).devanagari)" :key="ti + '-' + tok.text">
                       <span class="inline-flex items-center">
                         <template x-if="tok.isWord">
-                          <button type="button" @pointerdown="startWordPress($event, tok.clean)" @pointermove="moveWordPress($event)" @pointerup="cancelWordPress()" @pointerleave="cancelWordPress()" @pointercancel="cancelWordPress()" @click="handleWordClick($event, tok.clean)" @contextmenu="handleWordContextMenu($event, tok.clean)" @keydown="handleWordKeydown($event, tok.clean)" aria-describedby="typing-sentence-hint" class="sentence-word-btn" lang="hi" x-text="tok.text"></button>
+                          <button type="button" @pointerenter="startWordHover($event, tok.clean)" @pointerdown="startWordPress($event, tok.clean)" @pointermove="moveWordPress($event)" @pointerup="cancelWordPress()" @pointerleave="handleWordLeave()" @pointercancel="handleWordLeave()" @click="handleWordClick($event, tok.clean)" @contextmenu="handleWordContextMenu($event, tok.clean)" @keydown="handleWordKeydown($event, tok.clean)" aria-describedby="typing-sentence-hint" class="sentence-word-btn" lang="hi" x-text="tok.text"></button>
                         </template>
                         <template x-if="!tok.isWord">
                           <span x-text="tok.text"></span>
@@ -1034,7 +1034,7 @@
                     <template x-for="(tok, ti) in tokenizeSentence(sentenceFor(word.id).devanagari)" :key="ti + '-' + tok.text">
                       <span class="inline-flex items-center">
                         <template x-if="tok.isWord">
-                          <button type="button" @pointerdown="startWordPress($event, tok.clean)" @pointermove="moveWordPress($event)" @pointerup="cancelWordPress()" @pointerleave="cancelWordPress()" @pointercancel="cancelWordPress()" @click="handleWordClick($event, tok.clean)" @contextmenu="handleWordContextMenu($event, tok.clean)" @keydown="handleWordKeydown($event, tok.clean)" :aria-describedby="'word-sentence-hint-' + word.id" class="sentence-word-btn" lang="hi" x-text="tok.text"></button>
+                          <button type="button" @pointerenter="startWordHover($event, tok.clean)" @pointerdown="startWordPress($event, tok.clean)" @pointermove="moveWordPress($event)" @pointerup="cancelWordPress()" @pointerleave="handleWordLeave()" @pointercancel="handleWordLeave()" @click="handleWordClick($event, tok.clean)" @contextmenu="handleWordContextMenu($event, tok.clean)" @keydown="handleWordKeydown($event, tok.clean)" :aria-describedby="'word-sentence-hint-' + word.id" class="sentence-word-btn" lang="hi" x-text="tok.text"></button>
                         </template>
                         <template x-if="!tok.isWord">
                           <span x-text="tok.text"></span>
@@ -1259,6 +1259,22 @@
           </div>
         </section>
 
+        <!-- Desktop hover-to-play toggle -->
+        <section class="flex items-center justify-between gap-3 border-t border-border-subtle pt-4">
+          <div class="min-w-0">
+            <label for="hover-to-play-checkbox" class="block text-sm font-semibold text-ink cursor-pointer">Play word on hover</label>
+            <p id="hover-to-play-hint" class="text-xs text-ink-muted">On desktop, hovering over a sentence word plays its audio after a brief pause.</p>
+          </div>
+          <input
+            id="hover-to-play-checkbox"
+            type="checkbox"
+            :checked="settings.hoverToPlay"
+            @change="toggleHoverToPlay()"
+            aria-describedby="hover-to-play-hint"
+            class="w-6 h-6 accent-peacock shrink-0 cursor-pointer"
+          />
+        </section>
+
         <!-- Custom JSON Import & Data Management -->
         <section class="space-y-2.5 border-t border-border-subtle pt-4">
           <h3 class="text-sm font-bold uppercase tracking-wider text-ink-muted">Vocabulary Data &amp; Backup</h3>
@@ -1342,7 +1358,7 @@
               <kbd class="kbd-key">Esc</kbd>
             </li>
           </ul>
-          <p class="text-xs text-ink-muted">On touch screens or mouse, tap a sentence word to hear it; press and hold (or right-click) to open its definition.</p>
+          <p class="text-xs text-ink-muted">On touch screens or mouse, tap (or hover on desktop) a sentence word to hear it; press and hold (or right-click) to open its definition.</p>
         </section>
 
         <!-- Install PWA on Android -->

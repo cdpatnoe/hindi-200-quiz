@@ -243,11 +243,31 @@ def main():
                 run_axe(page, f"desktop-{scheme}:quiz-answered", violations, incomplete)
 
                 if scheme == "light":
-                    # Regression test: long-pressing a word outside the modal on desktop must keep
-                    # #word-modal open when releasing the trackpad/mouse, while a fresh backdrop click closes it.
+                    # Verify desktop hover-to-play triggers playing visual feedback without opening modal
                     first_word_btn = page.locator('.sentence-word-btn').first
                     first_word_btn.scroll_into_view_if_needed()
                     box = first_word_btn.bounding_box()
+                    if box:
+                        cx = box["x"] + box["width"] / 2
+                        cy = box["y"] + box["height"] / 2
+                        page.mouse.move(cx, cy)
+                        page.wait_for_timeout(320)
+                        playing_on_hover = page.evaluate(
+                            "() => document.querySelector('.sentence-word-btn')?.dataset.playing === 'true'"
+                        )
+                        modal_on_hover = page.evaluate(
+                            "() => Boolean(document.querySelector('#word-modal[open]'))"
+                        )
+                        if not playing_on_hover or modal_on_hover:
+                            extra_issues.append((
+                                "desktop-light:hover-to-play",
+                                {"playingOnHover": playing_on_hover, "modalOnHover": modal_on_hover},
+                            ))
+                        page.mouse.move(5, 5)
+                        page.wait_for_timeout(100)
+
+                    # Regression test: long-pressing a word outside the modal on desktop must keep
+                    # #word-modal open when releasing the trackpad/mouse, while a fresh backdrop click closes it.
                     if box:
                         cx = box["x"] + box["width"] / 2
                         cy = box["y"] + box["height"] / 2
