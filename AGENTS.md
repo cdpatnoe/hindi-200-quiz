@@ -20,4 +20,6 @@ Always validate UI changes with **`axe-core`** (`npm run test:a11y`, powered by 
 
 1. Bump `"version"` in `package.json`.
 2. Bump `CACHE_NAME` in `public/sw.js` (e.g. `shabda-hindi-offline-v6` → `v7`) so returning offline Android clients immediately refresh. (Bump `AUDIO_CACHE_NAME` too only when MP3 clips change.)
-3. Run `npm test && npm run lint && npm run build && npm run test:a11y` before pushing to `main` (auto-deploys to GitHub Pages).
+3. Run the matching verification before pushing to `main` (auto-deploys to GitHub Pages):
+   - **UI / HTML / CSS / interaction / DOM-affecting changes:** `npm test && npm run lint && npm run build && npm run test:a11y`.
+   - **Pure logic changes** (`src/lib/*`, `tests/*`, docs/config, no markup/style/rendered-control changes): `npm test && npm run lint && npm run build` (skip `test:a11y` unless the change alters rendered DOM states, labels, or controls).
