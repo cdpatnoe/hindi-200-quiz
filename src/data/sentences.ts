@@ -4,7 +4,7 @@ export interface ExampleSentence {
   devanagari: string;
   transliteration: string;
   english: string;
-  source: 'Tatoeba' | 'Fallback example';
+  source: 'Tatoeba' | 'Web lesson' | 'Fallback example';
   author: string;
   tier: SentenceSourceTier;
   license: string;
@@ -54,7 +54,7 @@ export const EXAMPLE_SENTENCES: Record<number, ExampleSentence> = {
   33: { devanagari: 'मैं दोपहर बारह बजे खाना खाती हूँ।', transliteration: 'Maĩ dopahar bārah baje khānā khātī hū̃.', english: 'I have lunch at noon.', source: 'Tatoeba', author: 'simranbansal', tier: 'native', license: 'CC BY 2.0 FR', url: 'https://tatoeba.org/en/sentences/show/9013270' },
   34: { devanagari: 'आप एक और कप चाय पीना चाहेंगे क्या?', transliteration: 'Āp ek aur kap cāy pīnā cāhẽge kyā?', english: 'Would you like another cup of tea?', source: 'Tatoeba', author: 'minshirui', tier: 'fluent', license: 'CC BY 2.0 FR', url: 'https://tatoeba.org/en/sentences/show/457039' },
   35: { devanagari: 'मैं दूध पीता हूँ।', transliteration: 'Maĩ dūdh pītā hū̃.', english: 'I drink milk.', source: 'Tatoeba', author: 'anushka', tier: 'native', license: 'CC BY 2.0 FR', url: 'https://tatoeba.org/en/sentences/show/7959199' },
-  36: { devanagari: 'वह अपनी रोज़ी रोटी कैसे कमाता था?', transliteration: 'Vah apnī rozī roṭī kaise kamātā thā?', english: 'How did he earn his daily bread?', source: 'Tatoeba', author: 'minshirui', tier: 'community', license: 'CC BY 2.0 FR', url: 'https://tatoeba.org/en/sentences/show/516657' },
+  36: { devanagari: 'यह रोटी अच्छी है।', transliteration: 'Yah roṭī acchī hai.', english: 'This roti is good.', source: 'Web lesson', author: 'elon.io', tier: 'community', license: 'Web reference', url: 'https://elon.io/learn-hardcore-hindi/lexicon/654258/%E0%A4%AF%E0%A4%B9-%E0%A4%B0%E0%A5%8B%E0%A4%9F%E0%A5%80-%E0%A4%85%E0%A4%9A%E0%A5%8D%E0%A4%9B%E0%A5%80-%E0%A4%B9%E0%A5%88%E0%A5%A4' },
   37: { devanagari: 'हमने टिलापिया और चावल खाया।', transliteration: 'Hamne ṭilāpiyā aur cāval khāyā.', english: 'We ate tilapia and rice.', source: 'Tatoeba', author: 'sabretou', tier: 'fluent', license: 'CC BY 2.0 FR', url: 'https://tatoeba.org/en/sentences/show/3627529' },
   38: { devanagari: 'कौनसा फल लाल है?', transliteration: 'Kaunsā phal lāl hai?', english: 'What fruit is red?', source: 'Tatoeba', author: 'sabretou', tier: 'fluent', license: 'CC BY 2.0 FR', url: 'https://tatoeba.org/en/sentences/show/3670992' },
   39: { devanagari: 'मैं गोश्त और सब्ज़ी खरीद रहा हूं।', transliteration: 'Maĩ gośt aur sabzī kharīd rahā hūn.', english: 'I\'m buying meat and vegetables.', source: 'Tatoeba', author: 'sabretou', tier: 'fluent', license: 'CC BY 2.0 FR', url: 'https://tatoeba.org/en/sentences/show/2076879' },

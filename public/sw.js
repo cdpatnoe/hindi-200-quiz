@@ -1,5 +1,5 @@
-const CACHE_NAME = 'shabda-hindi-offline-v2';
-const AUDIO_CACHE_NAME = 'shabda-hindi-audio-v1';
+const CACHE_NAME = 'shabda-hindi-offline-v3';
+const AUDIO_CACHE_NAME = 'shabda-hindi-audio-v2';
 const PRECACHE_URLS = /*__PRECACHE_URLS__*/[];
 
 self.addEventListener('install', (event) => {

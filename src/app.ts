@@ -422,6 +422,7 @@ export function createShabdaApp() {
       const s = this.sentenceFor(wordId);
       if (!s) return '';
       if (s.source === 'Fallback example') return 'Fallback example (not on Tatoeba)';
+      if (s.source === 'Web lesson') return `Source: ${s.author}`;
       const tierLabel =
         s.tier === 'native' ? 'native speaker' : s.tier === 'fluent' ? 'fluent speaker' : 'community';
       return `Tatoeba · @${s.author} (${tierLabel}) · ${s.license}`;
@@ -484,7 +485,7 @@ export function createShabdaApp() {
       let failed = 0;
       this.audioCacheStatus = `Caching 0 / ${total} clips…`;
       try {
-        const cache = await caches.open('shabda-hindi-audio-v1');
+        const cache = await caches.open('shabda-hindi-audio-v2');
         const urls: string[] = [];
         for (const w of this.words) {
           urls.push(`./audio/words/${w.id}.mp3`, `./audio/sentences/${w.id}.mp3`);
