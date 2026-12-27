@@ -98,7 +98,7 @@
         </nav>
 
         <!-- Utility buttons -->
-        <div class="flex items-center gap-1.5 shrink-0">
+        <div class="flex items-center gap-2 shrink-0">
           <button
             type="button"
             @click="toggleQuickTheme()"
@@ -272,7 +272,7 @@
               <!-- Audio buttons when Hindi word is visible or after answering -->
               <div
                 x-show="currentQuiz.direction !== 'en-to-hi' || quizAnswered"
-                class="flex flex-wrap justify-center gap-2 mt-4"
+                class="flex flex-wrap justify-center gap-2.5 mt-4"
               >
                 <button
                   type="button"
@@ -375,15 +375,15 @@
                   <p class="font-hindi text-lg font-semibold text-ink" lang="hi" x-text="sentenceFor(currentQuiz.word.id).devanagari"></p>
                   <p x-show="settings.showTransliteration" class="text-sm text-ink-muted" x-text="sentenceFor(currentQuiz.word.id).transliteration"></p>
                   <p class="text-sm font-medium text-ink mt-0.5" x-text="sentenceFor(currentQuiz.word.id).english"></p>
-                  <p class="text-[11px] text-ink-muted mt-1">
+                  <p class="text-xs text-ink-muted mt-1">
                     <template x-if="sentenceFor(currentQuiz.word.id).url">
-                      <a :href="sentenceFor(currentQuiz.word.id).url" target="_blank" rel="noopener noreferrer" class="underline hover:text-ink" x-text="sentenceAttribution(currentQuiz.word.id)"></a>
+                      <a :href="sentenceFor(currentQuiz.word.id).url" target="_blank" rel="noopener noreferrer" class="attribution-link inline-flex items-center py-1 underline hover:text-ink" x-text="sentenceAttribution(currentQuiz.word.id)"></a>
                     </template>
                     <template x-if="!sentenceFor(currentQuiz.word.id).url">
                       <span x-text="sentenceAttribution(currentQuiz.word.id)"></span>
                     </template>
                   </p>
-                  <div class="flex flex-wrap gap-2 mt-3">
+                  <div class="flex flex-wrap gap-2.5 mt-3">
                     <button
                       type="button"
                       @click="speakSentence(currentQuiz.word.id)"
@@ -403,7 +403,7 @@
                       type="button"
                       @click="practiceSpeaking(currentQuiz.word.devanagari, 'quiz-word')"
                       class="px-3 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5"
-                      :class="isListening && listeningTargetKey === 'quiz-word' ? 'bg-incorrect text-white border-incorrect' : 'bg-surface border-border-control text-ink'"
+                      :class="isListening && listeningTargetKey === 'quiz-word' ? 'bg-incorrect-bg text-incorrect-ink border-incorrect border-2 font-bold' : 'bg-surface border-border-control text-ink'"
                     >
                       <svg class="icon-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg>
                       <span x-text="isListening && listeningTargetKey === 'quiz-word' ? 'Stop listening' : 'Say word'"></span>
@@ -490,7 +490,7 @@
               ></p>
 
               <!-- Listen + Speak row -->
-              <div class="flex flex-wrap justify-center gap-2 mt-4">
+              <div class="flex flex-wrap justify-center gap-2.5 mt-4">
                 <button
                   type="button"
                   @click="speakWord(currentFlash)"
@@ -510,7 +510,7 @@
                   type="button"
                   @click="practiceSpeaking(currentFlash.devanagari, 'flash-word')"
                   class="px-3.5 py-2 rounded-lg border text-sm font-semibold cursor-pointer inline-flex items-center gap-1.5"
-                  :class="isListening && listeningTargetKey === 'flash-word' ? 'bg-incorrect text-white border-incorrect' : 'bg-surface-subtle border-border-control text-ink hover:bg-saffron-soft'"
+                  :class="isListening && listeningTargetKey === 'flash-word' ? 'bg-incorrect-bg text-incorrect-ink border-incorrect border-2 font-bold' : 'bg-surface-subtle border-border-control text-ink hover:bg-saffron-soft'"
                 >
                   <svg class="icon-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg>
                   <span x-text="isListening && listeningTargetKey === 'flash-word' ? 'Stop' : 'Speak'"></span>
@@ -544,15 +544,15 @@
                   <p class="font-hindi text-xl font-semibold text-ink" lang="hi" x-text="sentenceFor(currentFlash.id).devanagari"></p>
                   <p x-show="settings.showTransliteration" class="text-sm text-ink-muted mt-0.5" x-text="sentenceFor(currentFlash.id).transliteration"></p>
                   <p class="text-sm font-medium text-ink mt-1" x-text="sentenceFor(currentFlash.id).english"></p>
-                  <p class="text-[11px] text-ink-muted mt-1">
+                  <p class="text-xs text-ink-muted mt-1">
                     <template x-if="sentenceFor(currentFlash.id).url">
-                      <a :href="sentenceFor(currentFlash.id).url" target="_blank" rel="noopener noreferrer" class="underline hover:text-ink" x-text="sentenceAttribution(currentFlash.id)"></a>
+                      <a :href="sentenceFor(currentFlash.id).url" target="_blank" rel="noopener noreferrer" class="attribution-link inline-flex items-center py-1 underline hover:text-ink" x-text="sentenceAttribution(currentFlash.id)"></a>
                     </template>
                     <template x-if="!sentenceFor(currentFlash.id).url">
                       <span x-text="sentenceAttribution(currentFlash.id)"></span>
                     </template>
                   </p>
-                  <div class="flex flex-wrap gap-2 mt-3">
+                  <div class="flex flex-wrap gap-2.5 mt-3">
                     <button
                       type="button"
                       @click="speakSentence(currentFlash.id)"
@@ -571,7 +571,7 @@
                       type="button"
                       @click="practiceSpeaking(sentenceFor(currentFlash.id).devanagari, 'flash-sentence')"
                       class="px-3 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer"
-                      :class="isListening && listeningTargetKey === 'flash-sentence' ? 'bg-incorrect text-white border-incorrect' : 'bg-surface border-border-control text-ink'"
+                      :class="isListening && listeningTargetKey === 'flash-sentence' ? 'bg-incorrect-bg text-incorrect-ink border-incorrect border-2 font-bold' : 'bg-surface border-border-control text-ink'"
                     >
                       <span x-text="isListening && listeningTargetKey === 'flash-sentence' ? 'Stop' : 'Shadow sentence'"></span>
                     </button>
@@ -753,9 +753,9 @@
               >
                 <div class="flex items-center justify-between gap-2 mb-2">
                   <p class="text-xs font-semibold text-ink-muted">Tap Devanagari syllables (aksharas) to build the word</p>
-                  <div class="flex gap-1.5">
-                    <button type="button" @click="backspaceTypingTile()" class="px-2.5 py-1 rounded-md border border-border-control bg-surface text-xs font-semibold text-ink cursor-pointer">Undo</button>
-                    <button type="button" @click="clearTypingInput()" class="px-2.5 py-1 rounded-md border border-border-control bg-surface text-xs font-semibold text-ink cursor-pointer">Clear</button>
+                  <div class="flex gap-2">
+                    <button type="button" @click="backspaceTypingTile()" class="px-3 py-1.5 rounded-md border border-border-control bg-surface text-xs font-semibold text-ink cursor-pointer">Undo</button>
+                    <button type="button" @click="clearTypingInput()" class="px-3 py-1.5 rounded-md border border-border-control bg-surface text-xs font-semibold text-ink cursor-pointer">Clear</button>
                   </div>
                 </div>
                 <div class="flex flex-wrap gap-2">
@@ -801,9 +801,9 @@
                   <p class="font-hindi text-lg font-semibold" lang="hi" x-text="sentenceFor(currentTyping.id).devanagari"></p>
                   <p x-show="settings.showTransliteration" class="text-sm text-ink-muted" x-text="sentenceFor(currentTyping.id).transliteration"></p>
                   <p class="text-sm font-medium text-ink" x-text="sentenceFor(currentTyping.id).english"></p>
-                  <p class="text-[11px] text-ink-muted mt-1">
+                  <p class="text-xs text-ink-muted mt-1">
                     <template x-if="sentenceFor(currentTyping.id).url">
-                      <a :href="sentenceFor(currentTyping.id).url" target="_blank" rel="noopener noreferrer" class="underline hover:text-ink" x-text="sentenceAttribution(currentTyping.id)"></a>
+                      <a :href="sentenceFor(currentTyping.id).url" target="_blank" rel="noopener noreferrer" class="attribution-link inline-flex items-center py-1 underline hover:text-ink" x-text="sentenceAttribution(currentTyping.id)"></a>
                     </template>
                     <template x-if="!sentenceFor(currentTyping.id).url">
                       <span x-text="sentenceAttribution(currentTyping.id)"></span>
@@ -960,9 +960,9 @@
                     <p class="font-hindi text-lg font-semibold text-ink" lang="hi" x-text="sentenceFor(word.id).devanagari"></p>
                     <p x-show="settings.showTransliteration" class="text-xs text-ink-muted" x-text="sentenceFor(word.id).transliteration"></p>
                     <p class="text-sm text-ink" x-text="sentenceFor(word.id).english"></p>
-                    <p class="text-[11px] text-ink-muted mt-1">
+                    <p class="text-xs text-ink-muted mt-1">
                       <template x-if="sentenceFor(word.id).url">
-                        <a :href="sentenceFor(word.id).url" target="_blank" rel="noopener noreferrer" class="underline hover:text-ink" x-text="sentenceAttribution(word.id)"></a>
+                        <a :href="sentenceFor(word.id).url" target="_blank" rel="noopener noreferrer" class="attribution-link inline-flex items-center py-1 underline hover:text-ink" x-text="sentenceAttribution(word.id)"></a>
                       </template>
                       <template x-if="!sentenceFor(word.id).url">
                         <span x-text="sentenceAttribution(word.id)"></span>
@@ -1000,7 +1000,7 @@
       aria-label="Primary study modes"
       class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-surface border-t border-border-subtle safe-bottom"
     >
-      <div class="grid grid-cols-4 gap-1 px-2 pt-1.5">
+      <div class="grid grid-cols-4 gap-1.5 px-2 pt-1.5">
         <button
           type="button"
           @click="switchView('quiz')"
@@ -1120,7 +1120,7 @@
               :class="settings.theme === 'system' ? 'bg-peacock text-peacock-ink border-peacock' : 'bg-surface text-ink border-border-control'"
             >
               System
-              <span class="block text-[11px] font-normal opacity-90" x-text="'(' + (systemIsDark ? 'dark' : 'light') + ')'"></span>
+              <span class="block text-xs font-normal opacity-90" x-text="'(' + (systemIsDark ? 'dark' : 'light') + ')'"></span>
             </button>
             <button
               type="button"
@@ -1181,7 +1181,7 @@
             Active list: <strong class="text-ink" x-text="activeDataset.title"></strong> (<span x-text="words.length"></span> words).
           </p>
           <div>
-            <label for="json-import-input" class="inline-flex items-center justify-center px-4 py-2 rounded-lg border border-border-control bg-surface-subtle text-ink text-sm font-semibold cursor-pointer">
+            <label for="json-import-input" class="file-upload-label inline-flex items-center justify-center px-4 py-2 rounded-lg border border-border-control bg-surface-subtle text-ink text-sm font-semibold cursor-pointer">
               Import custom JSON list
             </label>
             <input id="json-import-input" type="file" accept=".json,application/json" @change="handleJsonImport($event)" class="visually-hidden" />

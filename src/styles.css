@@ -250,11 +250,17 @@
     text-wrap: pretty;
   }
 
-  :where(button, select, textarea, input:not([type="checkbox"], [type="radio"]), a[href]) {
+  :where(button, select, textarea, input:not([type="checkbox"], [type="radio"]), summary, nav a, label.file-upload-label, a.attribution-link) {
     min-block-size: var(--target-size);
+    min-inline-size: var(--target-size);
   }
 
-  :where(a:any-link, button, input, select, textarea, summary):focus-visible {
+  summary {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  :where(a:any-link, button, input, select, textarea, summary, label.file-upload-label):focus-visible {
     outline: 3px solid var(--focus-ring);
     outline-offset: 3px;
   }

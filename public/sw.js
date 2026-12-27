@@ -1,4 +1,4 @@
-const CACHE_NAME = 'shabda-hindi-offline-v5';
+const CACHE_NAME = 'shabda-hindi-offline-v6';
 const AUDIO_CACHE_NAME = 'shabda-hindi-audio-v2';
 const PRECACHE_URLS = /*__PRECACHE_URLS__*/[];
 
