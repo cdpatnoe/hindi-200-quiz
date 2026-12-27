@@ -1146,20 +1146,20 @@
         <!-- Study Progress Summary -->
         <section aria-labelledby="progress-heading" class="space-y-3">
           <h3 id="progress-heading" class="text-sm font-bold uppercase tracking-wider text-ink-muted">Your Progress</h3>
-          <div class="grid grid-cols-3 gap-2.5 text-center">
-            <div class="rounded-xl bg-surface-subtle border border-border-subtle p-2.5">
-              <p class="text-xl sm:text-2xl font-bold text-ink tabular-nums whitespace-nowrap" x-text="masteredCount"></p>
-              <p class="text-xs text-ink-muted">Mastered</p>
+          <dl class="grid grid-cols-3 gap-2.5 text-center">
+            <div class="rounded-xl bg-surface-subtle border border-border-subtle p-2.5 flex flex-col-reverse">
+              <dt class="text-xs text-ink-muted">Mastered</dt>
+              <dd class="text-xl sm:text-2xl font-bold text-ink tabular-nums whitespace-nowrap" x-text="masteredCount"></dd>
             </div>
-            <div class="rounded-xl bg-surface-subtle border border-border-subtle p-2.5">
-              <p class="text-xl sm:text-2xl font-bold text-ink tabular-nums whitespace-nowrap" x-text="accuracyPercent + '%'"></p>
-              <p class="text-xs text-ink-muted">Accuracy</p>
+            <div class="rounded-xl bg-surface-subtle border border-border-subtle p-2.5 flex flex-col-reverse">
+              <dt class="text-xs text-ink-muted">Accuracy</dt>
+              <dd class="text-xl sm:text-2xl font-bold text-ink tabular-nums whitespace-nowrap" x-text="accuracyPercent + '%'"></dd>
             </div>
-            <div class="rounded-xl bg-surface-subtle border border-border-subtle p-2.5">
-              <p class="text-xl sm:text-2xl font-bold text-ink tabular-nums whitespace-nowrap" x-text="stats.bestStreak"></p>
-              <p class="text-xs text-ink-muted">Best streak</p>
+            <div class="rounded-xl bg-surface-subtle border border-border-subtle p-2.5 flex flex-col-reverse">
+              <dt class="text-xs text-ink-muted">Best streak</dt>
+              <dd class="text-xl sm:text-2xl font-bold text-ink tabular-nums whitespace-nowrap" x-text="stats.bestStreak"></dd>
             </div>
-          </div>
+          </dl>
 
           <div class="space-y-2.5 pt-1">
             <div>

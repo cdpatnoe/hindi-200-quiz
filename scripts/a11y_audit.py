@@ -514,13 +514,33 @@ def main():
             page.keyboard.press("Escape")
             page.wait_for_timeout(150)
 
-            # Verify Settings dialog exposes Keyboard Shortcuts heading in aria_snapshot
+            # Verify Settings dialog exposes Keyboard Shortcuts heading and label-before-score stat order
             page.locator('button[aria-label="Open progress and settings"]').click()
             page.wait_for_timeout(200)
             settings_snapshot = page.locator("#settings-dialog").aria_snapshot()
             sr_checks["settingsHasKeyboardShortcuts"] = "Keyboard Shortcuts" in settings_snapshot
             if not sr_checks["settingsHasKeyboardShortcuts"]:
                 extra_issues.append(("sr:settings-shortcuts-snapshot", "Keyboard Shortcuts missing from aria_snapshot"))
+
+            stat_order = page.evaluate(
+                """() => {
+                  const dl = document.querySelector('#settings-dialog dl');
+                  if (!dl) return [];
+                  return Array.from(dl.querySelectorAll('div')).map((card) => {
+                    const children = Array.from(card.children).map((el) => ({
+                      tag: el.tagName,
+                      text: (el.textContent || '').trim(),
+                    }));
+                    return children;
+                  });
+                }"""
+            )
+            sr_checks["settingsStatsLabelFirst"] = len(stat_order) == 3 and all(
+                len(pair) == 2 and pair[0]["tag"] == "DT" and pair[1]["tag"] == "DD"
+                for pair in stat_order
+            )
+            if not sr_checks["settingsStatsLabelFirst"]:
+                extra_issues.append(("sr:settings-stat-order", stat_order))
             ctx.close()
 
             print("SR_HANDOFF_SMOKE_TEST:", json.dumps(sr_checks, ensure_ascii=False))
