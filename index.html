@@ -371,10 +371,22 @@
               <!-- Example sentence in context -->
               <template x-if="sentenceFor(currentQuiz.word.id)">
                 <div class="mt-3 pt-3 border-t border-current/25 text-ink">
-                  <p class="text-xs font-semibold uppercase tracking-wide text-ink-muted mb-1">In a sentence</p>
-                  <p class="font-hindi text-lg font-semibold text-ink" lang="hi" x-text="sentenceFor(currentQuiz.word.id).devanagari"></p>
-                  <p x-show="settings.showTransliteration" class="text-sm text-ink-muted" x-text="sentenceFor(currentQuiz.word.id).transliteration"></p>
-                  <p class="text-sm font-medium text-ink mt-0.5" x-text="sentenceFor(currentQuiz.word.id).english"></p>
+                  <p class="text-xs font-semibold uppercase tracking-wide text-ink-muted mb-1">In a sentence <span class="normal-case font-normal">· Tap any word</span></p>
+                  <p class="font-hindi text-2xl sm:text-[1.7rem] font-semibold text-ink leading-snug flex flex-wrap items-center gap-x-0.5 gap-y-1" lang="hi">
+                    <template x-for="(tok, ti) in tokenizeSentence(sentenceFor(currentQuiz.word.id).devanagari)" :key="ti + '-' + tok.text">
+                      <span class="inline-flex items-center">
+                        <template x-if="tok.isWord">
+                          <button type="button" @click="openWordModal(tok.clean)" class="sentence-word-btn" lang="hi" :aria-label="tok.text + ' — define and hear'" x-text="tok.text"></button>
+                        </template>
+                        <template x-if="!tok.isWord">
+                          <span x-text="tok.text"></span>
+                        </template>
+                        <span x-show="tok.suffix" x-text="tok.suffix"></span>
+                      </span>
+                    </template>
+                  </p>
+                  <p x-show="settings.showTransliteration" class="text-base text-ink-muted mt-1" x-text="sentenceFor(currentQuiz.word.id).transliteration"></p>
+                  <p class="text-base font-medium text-ink mt-0.5" x-text="sentenceFor(currentQuiz.word.id).english"></p>
                   <p class="text-xs text-ink-muted mt-1">
                     <template x-if="sentenceFor(currentQuiz.word.id).url">
                       <a :href="sentenceFor(currentQuiz.word.id).url" target="_blank" rel="noopener noreferrer" class="attribution-link inline-flex items-center py-1 underline hover:text-ink" x-text="sentenceAttribution(currentQuiz.word.id)"></a>
@@ -540,10 +552,22 @@
 
               <template x-if="sentenceFor(currentFlash.id)">
                 <div class="rounded-xl bg-surface-subtle border border-border-subtle p-4">
-                  <p class="text-xs font-semibold uppercase tracking-wide text-ink-muted mb-1">Example sentence</p>
-                  <p class="font-hindi text-xl font-semibold text-ink" lang="hi" x-text="sentenceFor(currentFlash.id).devanagari"></p>
-                  <p x-show="settings.showTransliteration" class="text-sm text-ink-muted mt-0.5" x-text="sentenceFor(currentFlash.id).transliteration"></p>
-                  <p class="text-sm font-medium text-ink mt-1" x-text="sentenceFor(currentFlash.id).english"></p>
+                  <p class="text-xs font-semibold uppercase tracking-wide text-ink-muted mb-1">Example sentence <span class="normal-case font-normal">· Tap any word</span></p>
+                  <p class="font-hindi text-2xl sm:text-[1.7rem] font-semibold text-ink leading-snug flex flex-wrap items-center gap-x-0.5 gap-y-1" lang="hi">
+                    <template x-for="(tok, ti) in tokenizeSentence(sentenceFor(currentFlash.id).devanagari)" :key="ti + '-' + tok.text">
+                      <span class="inline-flex items-center">
+                        <template x-if="tok.isWord">
+                          <button type="button" @click="openWordModal(tok.clean)" class="sentence-word-btn" lang="hi" :aria-label="tok.text + ' — define and hear'" x-text="tok.text"></button>
+                        </template>
+                        <template x-if="!tok.isWord">
+                          <span x-text="tok.text"></span>
+                        </template>
+                        <span x-show="tok.suffix" x-text="tok.suffix"></span>
+                      </span>
+                    </template>
+                  </p>
+                  <p x-show="settings.showTransliteration" class="text-base text-ink-muted mt-1" x-text="sentenceFor(currentFlash.id).transliteration"></p>
+                  <p class="text-base font-medium text-ink mt-0.5" x-text="sentenceFor(currentFlash.id).english"></p>
                   <p class="text-xs text-ink-muted mt-1">
                     <template x-if="sentenceFor(currentFlash.id).url">
                       <a :href="sentenceFor(currentFlash.id).url" target="_blank" rel="noopener noreferrer" class="attribution-link inline-flex items-center py-1 underline hover:text-ink" x-text="sentenceAttribution(currentFlash.id)"></a>
@@ -797,10 +821,22 @@
 
               <template x-if="sentenceFor(currentTyping.id)">
                 <div class="mt-3 pt-3 border-t border-current/25 text-ink">
-                  <p class="text-xs font-semibold uppercase tracking-wide text-ink-muted mb-1">In a sentence</p>
-                  <p class="font-hindi text-lg font-semibold" lang="hi" x-text="sentenceFor(currentTyping.id).devanagari"></p>
-                  <p x-show="settings.showTransliteration" class="text-sm text-ink-muted" x-text="sentenceFor(currentTyping.id).transliteration"></p>
-                  <p class="text-sm font-medium text-ink" x-text="sentenceFor(currentTyping.id).english"></p>
+                  <p class="text-xs font-semibold uppercase tracking-wide text-ink-muted mb-1">In a sentence <span class="normal-case font-normal">· Tap any word</span></p>
+                  <p class="font-hindi text-2xl sm:text-[1.7rem] font-semibold text-ink leading-snug flex flex-wrap items-center gap-x-0.5 gap-y-1" lang="hi">
+                    <template x-for="(tok, ti) in tokenizeSentence(sentenceFor(currentTyping.id).devanagari)" :key="ti + '-' + tok.text">
+                      <span class="inline-flex items-center">
+                        <template x-if="tok.isWord">
+                          <button type="button" @click="openWordModal(tok.clean)" class="sentence-word-btn" lang="hi" :aria-label="tok.text + ' — define and hear'" x-text="tok.text"></button>
+                        </template>
+                        <template x-if="!tok.isWord">
+                          <span x-text="tok.text"></span>
+                        </template>
+                        <span x-show="tok.suffix" x-text="tok.suffix"></span>
+                      </span>
+                    </template>
+                  </p>
+                  <p x-show="settings.showTransliteration" class="text-base text-ink-muted mt-1" x-text="sentenceFor(currentTyping.id).transliteration"></p>
+                  <p class="text-base font-medium text-ink mt-0.5" x-text="sentenceFor(currentTyping.id).english"></p>
                   <p class="text-xs text-ink-muted mt-1">
                     <template x-if="sentenceFor(currentTyping.id).url">
                       <a :href="sentenceFor(currentTyping.id).url" target="_blank" rel="noopener noreferrer" class="attribution-link inline-flex items-center py-1 underline hover:text-ink" x-text="sentenceAttribution(currentTyping.id)"></a>
@@ -957,9 +993,22 @@
                 <details class="mt-3 pt-2.5 border-t border-border-subtle">
                   <summary class="text-xs font-semibold text-peacock cursor-pointer py-1">Example sentence</summary>
                   <div class="mt-1.5 space-y-0.5">
-                    <p class="font-hindi text-lg font-semibold text-ink" lang="hi" x-text="sentenceFor(word.id).devanagari"></p>
-                    <p x-show="settings.showTransliteration" class="text-xs text-ink-muted" x-text="sentenceFor(word.id).transliteration"></p>
-                    <p class="text-sm text-ink" x-text="sentenceFor(word.id).english"></p>
+                    <p class="text-xs text-ink-muted mb-0.5">Tap any word for definition &amp; audio</p>
+                    <p class="font-hindi text-xl sm:text-2xl font-semibold text-ink leading-snug flex flex-wrap items-center gap-x-0.5 gap-y-1" lang="hi">
+                    <template x-for="(tok, ti) in tokenizeSentence(sentenceFor(word.id).devanagari)" :key="ti + '-' + tok.text">
+                      <span class="inline-flex items-center">
+                        <template x-if="tok.isWord">
+                          <button type="button" @click="openWordModal(tok.clean)" class="sentence-word-btn" lang="hi" :aria-label="tok.text + ' — define and hear'" x-text="tok.text"></button>
+                        </template>
+                        <template x-if="!tok.isWord">
+                          <span x-text="tok.text"></span>
+                        </template>
+                        <span x-show="tok.suffix" x-text="tok.suffix"></span>
+                      </span>
+                    </template>
+                  </p>
+                    <p x-show="settings.showTransliteration" class="text-sm text-ink-muted mt-1" x-text="sentenceFor(word.id).transliteration"></p>
+                    <p class="text-base text-ink mt-0.5" x-text="sentenceFor(word.id).english"></p>
                     <p class="text-xs text-ink-muted mt-1">
                       <template x-if="sentenceFor(word.id).url">
                         <a :href="sentenceFor(word.id).url" target="_blank" rel="noopener noreferrer" class="attribution-link inline-flex items-center py-1 underline hover:text-ink" x-text="sentenceAttribution(word.id)"></a>
@@ -1244,6 +1293,74 @@
           <p>Example sentences: 197/200 from <a href="https://tatoeba.org" target="_blank" rel="noopener noreferrer" class="underline">Tatoeba</a> (CC BY 2.0 FR; 151 native speakers, 44 fluent, 2 community) plus 3 fallback examples. Transliterations are auto-generated.</p>
           <p class="pt-1 font-medium" x-text="'Version v' + appVersion + ' • ' + appCommit + (offlineReady ? ' · Cached offline' : '')"></p>
         </section>
+      </div>
+    </dialog>
+
+        <!-- Native Modal Dialog: Tapped Sentence Word Definition & Pronunciation -->
+    <dialog id="word-modal" closedby="any" class="app-dialog" aria-labelledby="word-modal-title">
+      <div class="p-5 sm:p-6 space-y-4">
+        <div class="flex items-start justify-between gap-3 border-b border-border-subtle pb-3">
+          <div class="min-w-0">
+            <h2 id="word-modal-title" class="font-hindi text-4xl font-bold text-ink" lang="hi" x-text="selectedWord?.word"></h2>
+            <p x-show="selectedWord?.transliteration" class="text-lg font-medium text-saffron-soft-ink mt-1" x-text="selectedWord?.transliteration"></p>
+          </div>
+          <button
+            type="button"
+            @click="closeDialog('word-modal')"
+            class="px-3.5 py-2 rounded-lg border border-border-control bg-surface-subtle text-ink text-sm font-semibold cursor-pointer shrink-0"
+          >
+            Close
+          </button>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span
+              x-show="selectedWord?.partOfSpeech"
+              class="text-xs font-semibold uppercase tracking-wide px-2.5 py-0.5 rounded-full bg-surface-subtle text-ink border border-border-subtle"
+              x-text="selectedWord?.partOfSpeech"
+            ></span>
+            <span
+              x-show="selectedWord?.coreWordId"
+              class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-gold-bg text-gold-ink border border-gold-border"
+              x-text="selectedWord?.coreWordId ? masteryLabel(selectedWord.coreWordId) : ''"
+            ></span>
+          </div>
+          <p class="text-xl font-bold text-ink" x-text="selectedWord?.english"></p>
+          <p x-show="selectedWord?.note" class="text-sm text-ink-muted" x-text="selectedWord?.note"></p>
+        </div>
+
+        <div class="flex flex-wrap gap-2.5 pt-2 border-t border-border-subtle">
+          <button
+            type="button"
+            @click="speakSelectedWord(1)"
+            class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-saffron hover:bg-saffron-hover text-saffron-ink text-sm font-bold cursor-pointer"
+          >
+            <svg class="icon-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>
+            <span>Listen</span>
+          </button>
+          <button
+            type="button"
+            @click="speakSelectedWord(0.68)"
+            class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-border-control bg-surface-subtle text-ink text-sm font-semibold cursor-pointer"
+          >
+            <svg class="icon-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            <span>Slow</span>
+          </button>
+          <button
+            type="button"
+            @click="selectedWord && practiceSpeaking(selectedWord.word, 'modal-word')"
+            class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border text-sm font-semibold cursor-pointer"
+            :class="isListening && listeningTargetKey === 'modal-word' ? 'bg-incorrect-bg text-incorrect-ink border-incorrect border-2 font-bold' : 'bg-surface border-border-control text-ink'"
+          >
+            <svg class="icon-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg>
+            <span x-text="isListening && listeningTargetKey === 'modal-word' ? 'Stop listening' : 'Say word'"></span>
+          </button>
+        </div>
+
+        <p x-show="spokenFeedback" class="text-sm font-semibold" :class="spokenFeedback?.matched ? 'text-correct-ink' : 'text-ink-muted'" x-text="spokenFeedback?.feedback"></p>
+        <p x-show="spokenError" class="text-sm font-semibold text-incorrect-ink" x-text="spokenError"></p>
+        <p x-show="audioError" class="text-sm font-semibold text-incorrect-ink" x-text="audioError"></p>
       </div>
     </dialog>
 

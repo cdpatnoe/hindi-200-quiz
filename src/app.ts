@@ -1,4 +1,5 @@
 import defaultDatasetRaw from './data/hindi_200_words.json';
+import { SENTENCE_GLOSSARY } from './data/sentence_glossary';
 import { EXAMPLE_SENTENCES, type ExampleSentence } from './data/sentences';
 import {
   applyReviewResult,
@@ -29,7 +30,7 @@ import {
   saveStoredState,
   validateWordDataset,
 } from './lib/storage';
-import { checkTypingAnswer, splitDevanagariAksharas } from './lib/typing';
+import { checkTypingAnswer, normalizeDevanagari, splitDevanagariAksharas } from './lib/typing';
 import type {
   AppSettings,
   AppView,
@@ -62,6 +63,23 @@ interface SessionSummary {
   missed: HindiWord[];
 }
 
+export interface SentenceToken {
+  text: string;
+  clean: string;
+  isWord: boolean;
+  suffix: string;
+}
+
+export interface SelectedWordInfo {
+  word: string;
+  transliteration: string;
+  english: string;
+  partOfSpeech: string;
+  note: string;
+  audioUrl: string | null;
+  coreWordId: number | null;
+}
+
 export function createShabdaApp() {
   const initial = loadStoredState();
 
@@ -83,6 +101,7 @@ export function createShabdaApp() {
     audioError: '',
     audioCaching: false,
     audioCacheStatus: '',
+    selectedWord: null as SelectedWordInfo | null,
     systemIsDark: false,
     installPromptEvent: null as Event | null,
     canInstallPwa: false,
@@ -426,6 +445,95 @@ export function createShabdaApp() {
       const tierLabel =
         s.tier === 'native' ? 'native speaker' : s.tier === 'fluent' ? 'fluent speaker' : 'community';
       return `Tatoeba · @${s.author} (${tierLabel}) · ${s.license}`;
+    },
+
+    tokenizeSentence(text: string): SentenceToken[] {
+      const rawParts = text.trim().split(/\s+/);
+      return rawParts.filter(Boolean).map((part) => {
+        const match = part.match(/^([^\u0900-\u0963\u0966-\u097F]*)([\u0900-\u0963\u0966-\u097F]+)(.*)$/);
+        if (!match) {
+          return { text: part, clean: '', isWord: false, suffix: '' };
+        }
+        return {
+          text: match[2],
+          clean: match[2].normalize('NFC'),
+          isWord: true,
+          suffix: match[3] ?? '',
+        };
+      });
+    },
+
+    openWordModal(rawWord: string) {
+      const clean = normalizeDevanagari(rawWord);
+      if (!clean) return;
+      this.clearSpokenFeedback();
+
+      const cleanNoNukta = normalizeDevanagari(rawWord, true);
+      const coreMatch =
+        this.words.find((w) => normalizeDevanagari(w.devanagari) === clean) ??
+        this.words.find((w) => normalizeDevanagari(w.devanagari, true) === cleanNoNukta);
+
+      if (coreMatch) {
+        this.selectedWord = {
+          word: coreMatch.devanagari,
+          transliteration: coreMatch.transliteration,
+          english: coreMatch.english,
+          partOfSpeech: coreMatch.part_of_speech,
+          note: 'In your 200-word list',
+          audioUrl: this.customDataset ? null : `./audio/words/${coreMatch.id}.mp3`,
+          coreWordId: coreMatch.id,
+        };
+      } else {
+        const direct = SENTENCE_GLOSSARY[clean];
+        const entry =
+          direct ??
+          Object.entries(SENTENCE_GLOSSARY).find(
+            ([key]) => normalizeDevanagari(key, true) === cleanNoNukta,
+          )?.[1];
+
+        this.selectedWord = entry
+          ? {
+              word: clean,
+              transliteration: entry.tr,
+              english: entry.en,
+              partOfSpeech: entry.pos ?? '',
+              note: entry.note ?? '',
+              audioUrl: entry.audioId ? `./audio/glossary/${entry.audioId}.mp3` : null,
+              coreWordId: null,
+            }
+          : {
+              word: clean,
+              transliteration: '',
+              english: 'Definition not in offline glossary yet.',
+              partOfSpeech: '',
+              note: 'You can still listen to its pronunciation below.',
+              audioUrl: null,
+              coreWordId: null,
+            };
+      }
+
+      const dlg = document.getElementById('word-modal');
+      if (dlg instanceof HTMLDialogElement && !dlg.open) {
+        dlg.showModal();
+      }
+      if (this.selectedWord) {
+        this.announce(`${this.selectedWord.word}: ${this.selectedWord.english}`);
+      }
+    },
+
+    speakSelectedWord(rate = 1) {
+      const item = this.selectedWord;
+      if (!item) return;
+      this.audioError = '';
+      const onError = (msg: string) => {
+        this.audioError = msg;
+        this.announce(msg);
+      };
+      if (item.audioUrl) {
+        playAudioFile(item.audioUrl, rate, item.word, onError);
+      } else {
+        speakHindiTts(item.word, Math.min(1, rate * 0.88), onError);
+      }
     },
 
     clearSpokenFeedback() {

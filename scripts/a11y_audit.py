@@ -92,7 +92,8 @@ TARGET_AND_OVERLAP_JS = """() => {
     if (r.width === 0 || r.height === 0) continue;
     const label = (el.getAttribute('aria-label') || el.textContent || el.tagName).trim().replace(/\\s+/g, ' ').slice(0, 32);
     rects.push({ label, tag: el.tagName, left: r.left, top: r.top, right: r.right, bottom: r.bottom, w: r.width, h: r.height });
-    if (r.width < 47.5 || r.height < 47.5) {
+    const minW = el.classList.contains('sentence-word-btn') ? 24 : 47.5;
+    if (r.width < minW || r.height < 47.5) {
       sizeIssues.push({ label, tag: el.tagName, w: Math.round(r.width), h: Math.round(r.height) });
     }
   }
@@ -155,10 +156,20 @@ def main():
                     if t["sizeIssues"] or t["overflow"]:
                         extra_issues.append((f"{prefix}:quiz-initial", t))
 
-                # Quiz answered
+                # Quiz answered + tap a sentence word to audit word modal
                 page.locator('[role="group"][aria-label="Answer choices"] button').first.click()
                 page.wait_for_timeout(150)
                 run_axe(page, f"{prefix}:quiz-answered", violations, incomplete)
+                first_word_btn = page.locator('.sentence-word-btn').first
+                if first_word_btn.count() > 0:
+                    first_word_btn.click()
+                    page.wait_for_timeout(150)
+                    modal_open = page.evaluate("() => Boolean(document.querySelector('#word-modal[open]'))")
+                    if not modal_open:
+                        extra_issues.append((f"{prefix}:word-modal", "did not open on tap"))
+                    run_axe(page, f"{prefix}:word-modal", violations, incomplete)
+                    page.keyboard.press("Escape")
+                    page.wait_for_timeout(150)
 
                 # Flashcards revealed
                 page.locator('nav[aria-label="Primary study modes"] button:has-text("Cards")').click()

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { describe, it } from 'node:test';
+import { SENTENCE_GLOSSARY } from '../src/data/sentence_glossary';
 import { EXAMPLE_SENTENCES } from '../src/data/sentences';
 import {
   applyReviewResult,
@@ -61,6 +62,29 @@ describe('Bundled Hindi dataset & example sentences', () => {
       assert.ok(fs.statSync(wordMp3).size > 500, `Missing/empty word audio for id=${word.id}`);
       assert.ok(fs.statSync(sentMp3).size > 500, `Missing/empty sentence audio for id=${word.id}`);
     }
+  });
+
+  it('covers 100% of Hindi tokens across all 200 sentences with definitions and glossary MP3s', () => {
+    const coreSet = new Set(dataset.words.map((w) => w.devanagari.normalize('NFC')));
+    const missing: string[] = [];
+    for (const word of dataset.words) {
+      const sentence = EXAMPLE_SENTENCES[word.id]!;
+      const tokens = sentence.devanagari.match(/[\u0900-\u0963\u0966-\u097F]+/g) ?? [];
+      for (const tok of tokens) {
+        const clean = tok.normalize('NFC');
+        if (coreSet.has(clean)) continue;
+        const entry = SENTENCE_GLOSSARY[clean];
+        if (!entry) {
+          missing.push(`${clean} (in #${word.id})`);
+          continue;
+        }
+        assert.ok(entry.en.length > 0, `Empty definition for glossary token ${clean}`);
+        assert.ok(entry.audioId, `Missing audioId for glossary token ${clean}`);
+        const mp3 = new URL(`../public/audio/glossary/${entry.audioId}.mp3`, import.meta.url);
+        assert.ok(fs.statSync(mp3).size > 400, `Missing/empty glossary MP3 for ${clean} (#${entry.audioId})`);
+      }
+    }
+    assert.deepEqual(missing, [], `Missing glossary definitions for: ${missing.join(', ')}`);
   });
 });
 

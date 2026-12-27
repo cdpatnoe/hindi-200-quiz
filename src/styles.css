@@ -250,9 +250,32 @@
     text-wrap: pretty;
   }
 
-  :where(button, select, textarea, input:not([type="checkbox"], [type="radio"]), summary, nav a, label.file-upload-label, a.attribution-link) {
+  :where(button:not(.sentence-word-btn), select, textarea, input:not([type="checkbox"], [type="radio"]), summary, nav a, label.file-upload-label, a.attribution-link) {
     min-block-size: var(--target-size);
     min-inline-size: var(--target-size);
+  }
+
+  .sentence-word-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: var(--target-size);
+    min-inline-size: 28px;
+    padding: 0.15rem 0.35rem;
+    border-radius: 0.45rem;
+    text-decoration: underline;
+    text-decoration-style: dotted;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.25em;
+    text-decoration-color: var(--accent-secondary);
+    cursor: pointer;
+    transition: background-color 120ms ease;
+  }
+
+  .sentence-word-btn:hover,
+  .sentence-word-btn:focus-visible {
+    background-color: var(--accent-secondary-soft);
+    text-decoration-style: solid;
   }
 
   summary {
