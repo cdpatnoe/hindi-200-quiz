@@ -601,14 +601,14 @@
                   <div class="flex flex-wrap gap-2.5 mt-3">
                     <button
                       type="button"
-                      @click="speakSentence(currentFlash.id)"
+                      @click="speakSentence(currentFlash.id, 1, 'flash-sentence')"
                       class="px-3 py-1.5 rounded-lg border border-border-control bg-surface text-ink text-xs font-semibold cursor-pointer"
                     >
                       Play sentence
                     </button>
                     <button
                       type="button"
-                      @click="speakSentence(currentFlash.id, 0.68)"
+                      @click="speakSentence(currentFlash.id, 0.68, 'flash-sentence')"
                       class="px-3 py-1.5 rounded-lg border border-border-control bg-surface text-ink text-xs font-semibold cursor-pointer"
                     >
                       Play slow
@@ -635,6 +635,7 @@
                   <p x-show="lastSpokenTargetKey === 'flash-sentence' && spokenFeedback" class="text-xs font-semibold mt-2" :class="spokenFeedback?.matched ? 'text-correct-ink' : 'text-ink-muted'" x-text="spokenFeedback?.feedback"></p>
                   <p x-show="lastSpokenTargetKey === 'flash-sentence' && spokenStatusMessage" class="text-xs font-medium mt-2 text-ink-muted" x-text="spokenStatusMessage"></p>
                   <p x-show="lastSpokenTargetKey === 'flash-sentence' && spokenError" class="text-xs font-semibold mt-2 text-incorrect-ink" x-text="spokenError"></p>
+                  <p x-show="audioError && audioErrorKey === 'flash-sentence'" class="text-xs font-semibold mt-2 text-incorrect-ink" x-text="audioError"></p>
                 </div>
               </template>
 
@@ -881,6 +882,24 @@
                       <span x-text="sentenceAttribution(currentTyping.id)"></span>
                     </template>
                   </p>
+                  <div class="flex flex-wrap gap-2.5 mt-3">
+                    <button
+                      type="button"
+                      @click="speakSentence(currentTyping.id, 1, 'typing-sentence')"
+                      class="px-3 py-1.5 rounded-lg border border-border-control bg-surface text-ink text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5"
+                    >
+                      <svg class="icon-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>
+                      <span>Play sentence</span>
+                    </button>
+                    <button
+                      type="button"
+                      @click="speakSentence(currentTyping.id, 0.68, 'typing-sentence')"
+                      class="px-3 py-1.5 rounded-lg border border-border-control bg-surface text-ink text-xs font-semibold cursor-pointer"
+                    >
+                      Play slow
+                    </button>
+                  </div>
+                  <p x-show="audioError && audioErrorKey === 'typing-sentence'" class="text-xs font-semibold mt-2 text-incorrect-ink" x-text="audioError"></p>
                 </div>
               </template>
 
@@ -1055,11 +1074,12 @@
                     </p>
                     <button
                       type="button"
-                      @click="speakSentence(word.id)"
+                      @click="speakSentence(word.id, 1, 'word-' + word.id)"
                       class="mt-2 px-2.5 py-1 rounded-md border border-border-control bg-surface-subtle text-ink text-xs font-semibold cursor-pointer"
                     >
                       Play sentence
                     </button>
+                    <p x-show="audioError && audioErrorKey === 'word-' + word.id" class="text-xs font-semibold mt-1.5 text-incorrect-ink" x-text="audioError"></p>
                   </div>
                 </details>
               </template>
@@ -1322,9 +1342,9 @@
         <!-- Offline Audio Pack -->
         <section x-show="!customDataset" class="border-t border-border-subtle pt-4 space-y-2">
           <h3 class="text-sm font-bold uppercase tracking-wider text-ink-muted">Offline Hindi Audio</h3>
-          <p class="text-xs text-ink-muted">Every word and sentence includes bundled neural Hindi audio (<code>hi-IN</code>). Clips cache automatically as you play them, or save all 400 clips now.</p>
+          <p class="text-xs text-ink-muted">Every word, sentence, and glossary definition includes bundled neural Hindi audio (<code>hi-IN</code>). Clips cache automatically as you play them, or save all <span x-text="totalAudioClips"></span> clips now.</p>
           <button type="button" @click="cacheAllAudio()" :disabled="audioCaching" class="px-4 py-2 rounded-lg border border-border-control bg-surface-subtle text-ink text-sm font-semibold cursor-pointer disabled:opacity-60">
-            <span x-text="audioCaching ? 'Saving audio…' : 'Save all 400 clips for offline'"></span>
+            <span x-text="audioCaching ? 'Saving audio…' : 'Save all ' + totalAudioClips + ' clips for offline'"></span>
           </button>
           <p x-show="audioCacheStatus" class="text-xs font-semibold text-peacock-soft-ink" x-text="audioCacheStatus"></p>
         </section>

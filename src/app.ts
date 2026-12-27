@@ -94,6 +94,7 @@ export function createShabdaApp() {
   let playingWordTimer: number | null = null;
   let playingWordEl: HTMLElement | null = null;
   let hoverWordTimer: number | null = null;
+  let playingKind: 'word' | 'sentence' | '' = '';
 
   return {
     // Metadata
@@ -115,6 +116,7 @@ export function createShabdaApp() {
     spokenFeedback: null as SpokenComparison | null,
     spokenError: '',
     audioError: '',
+    audioErrorKey: '',
     audioCaching: false,
     audioCacheStatus: '',
     selectedWord: null as SelectedWordInfo | null,
@@ -442,7 +444,8 @@ export function createShabdaApp() {
         let valid = true;
         for (const q of saved.quiz.questions) {
           const word = byId.get(q.wordId);
-          const choices = q.choiceIds
+          const uniqueChoiceIds = [...new Set(q.choiceIds)];
+          const choices = uniqueChoiceIds
             .map((id) => byId.get(id))
             .filter((w): w is HindiWord => Boolean(w));
           if (!word || choices.length < 2) {
@@ -452,11 +455,15 @@ export function createShabdaApp() {
           questions.push({ word, direction: q.direction, choices });
         }
         if (valid && saved.quiz.index >= 0 && saved.quiz.index < questions.length) {
+          const currentQ = questions[saved.quiz.index];
+          const validSelected =
+            saved.quiz.selectedId !== null &&
+            Boolean(currentQ?.choices.some((c) => c.id === saved.quiz?.selectedId));
           this.quizQuestions = questions;
           this.quizIndex = saved.quiz.index;
-          this.quizSelectedId = saved.quiz.selectedId;
-          this.quizAnswered = saved.quiz.answered;
-          this.quizCorrect = saved.quiz.correct;
+          this.quizSelectedId = validSelected ? saved.quiz.selectedId : null;
+          this.quizAnswered = validSelected ? saved.quiz.answered : false;
+          this.quizCorrect = validSelected ? saved.quiz.correct : false;
           this.quizSummary = {
             answered: saved.quiz.summary.answered,
             correct: saved.quiz.summary.correct,
@@ -764,13 +771,19 @@ export function createShabdaApp() {
         ? undefined
         : (msg: string) => {
             this.audioError = msg;
+            this.audioErrorKey = '';
             this.announce(msg);
           };
       if (item.audioUrl) {
+        playingKind = 'word';
         playAudioFile(item.audioUrl, 1, silent ? undefined : item.word, onError, {
           silentOnBlocked: silent,
+          onEnded: () => {
+            if (playingKind === 'word') playingKind = '';
+          },
         });
       } else if (!silent) {
+        playingKind = 'word';
         speakHindiTts(item.word, 0.88, onError);
       }
     },
@@ -779,12 +792,14 @@ export function createShabdaApp() {
       if (!this.settings.hoverToPlay) return;
       if (event.pointerType !== 'mouse') return;
       if (event.buttons !== 0) return;
+      if (playingKind === 'sentence') return;
       if (this.isListening || document.querySelector('dialog[open]')) return;
       this.cancelWordHover();
       const targetEl = event.currentTarget instanceof HTMLElement ? event.currentTarget : null;
       hoverWordTimer = window.setTimeout(() => {
         hoverWordTimer = null;
         if (!this.settings.hoverToPlay || this.isListening) return;
+        if (playingKind === 'sentence') return;
         if (document.querySelector('dialog[open]')) return;
         if (targetEl && !targetEl.isConnected) return;
         this.speakSentenceWord(rawWord, targetEl, { silentOnBlocked: true });
@@ -924,6 +939,7 @@ export function createShabdaApp() {
         delete playingWordEl.dataset.playing;
         playingWordEl = null;
       }
+      playingKind = '';
       stopListening();
       this.isListening = false;
       this.listeningTargetKey = '';
@@ -934,40 +950,60 @@ export function createShabdaApp() {
       this.spokenFeedback = null;
       this.spokenError = '';
       this.audioError = '';
+      this.audioErrorKey = '';
     },
 
-    speakWord(word: HindiWord, rate = 1) {
+    speakWord(word: HindiWord, rate = 1, errorKey = '') {
       this.audioError = '';
+      this.audioErrorKey = '';
+      playingKind = 'word';
       const onError = (msg: string) => {
         this.audioError = msg;
+        this.audioErrorKey = errorKey;
         this.announce(msg);
       };
       if (this.customDataset) {
         speakHindiTts(word.devanagari, Math.min(1, rate * 0.88), onError);
         return;
       }
-      playAudioFile(`./audio/words/${word.id}.mp3`, rate, word.devanagari, onError);
+      playAudioFile(`./audio/words/${word.id}.mp3`, rate, word.devanagari, onError, {
+        onEnded: () => {
+          if (playingKind === 'word') playingKind = '';
+        },
+      });
     },
 
-    speakSentence(wordId: number, rate = 1) {
+    speakSentence(wordId: number, rate = 1, errorKey = '') {
       const sentence = this.sentenceFor(wordId);
       if (!sentence) return;
       this.audioError = '';
+      this.audioErrorKey = '';
+      this.cancelWordHover();
+      playingKind = 'sentence';
       const onError = (msg: string) => {
+        if (playingKind === 'sentence') playingKind = '';
         this.audioError = msg;
+        this.audioErrorKey = errorKey;
         this.announce(msg);
       };
       if (this.customDataset) {
         speakHindiTts(sentence.devanagari, Math.min(1, rate * 0.88), onError);
         return;
       }
-      playAudioFile(`./audio/sentences/${wordId}.mp3`, rate, sentence.devanagari, onError);
+      playAudioFile(`./audio/sentences/${wordId}.mp3`, rate, sentence.devanagari, onError, {
+        onEnded: () => {
+          if (playingKind === 'sentence') playingKind = '';
+        },
+      });
     },
 
     speak(text: string, rate = 0.88) {
       this.audioError = '';
+      this.audioErrorKey = '';
+      playingKind = 'word';
       speakHindiTts(text, rate, (msg) => {
         this.audioError = msg;
+        this.audioErrorKey = '';
         this.announce(msg);
       });
     },
@@ -976,30 +1012,47 @@ export function createShabdaApp() {
       this.speak(text, 0.58);
     },
 
+    get totalAudioClips(): number {
+      const glossaryIds = new Set<number>();
+      for (const entry of Object.values(SENTENCE_GLOSSARY)) {
+        if (entry.audioId) glossaryIds.add(entry.audioId);
+      }
+      return this.words.length * 2 + glossaryIds.size;
+    },
+
     async cacheAllAudio() {
       if (this.audioCaching || !('caches' in window)) return;
       this.audioCaching = true;
-      const total = this.words.length * 2;
+      const urlSet = new Set<string>();
+      for (const w of this.words) {
+        urlSet.add(`./audio/words/${w.id}.mp3`);
+        urlSet.add(`./audio/sentences/${w.id}.mp3`);
+      }
+      for (const entry of Object.values(SENTENCE_GLOSSARY)) {
+        if (entry.audioId) {
+          urlSet.add(`./audio/glossary/${entry.audioId}.mp3`);
+        }
+      }
+      const urls = [...urlSet];
+      const total = urls.length;
       let done = 0;
       let failed = 0;
       this.audioCacheStatus = `Caching 0 / ${total} clips…`;
       try {
         const cache = await caches.open('shabda-hindi-audio-v2');
-        const urls: string[] = [];
-        for (const w of this.words) {
-          urls.push(`./audio/words/${w.id}.mp3`, `./audio/sentences/${w.id}.mp3`);
-        }
         const batchSize = 8;
         for (let i = 0; i < urls.length; i += batchSize) {
           const batch = urls.slice(i, i + batchSize);
           await Promise.all(
-            batch.map(async (url) => {
+            batch.map(async (relUrl) => {
               try {
-                const existing = await cache.match(url);
+                const absUrl = new URL(relUrl, window.location.href).href;
+                const cacheKey = new Request(absUrl, { method: 'GET' });
+                const existing = await cache.match(cacheKey);
                 if (!existing) {
-                  const res = await fetch(url);
-                  if (res.ok) {
-                    await cache.put(url, res);
+                  const res = await fetch(cacheKey);
+                  if (res.status === 200) {
+                    await cache.put(cacheKey, res);
                   } else {
                     failed += 1;
                   }
@@ -1536,7 +1589,7 @@ export function createShabdaApp() {
       a.href = url;
       a.download = `shabda-progress-${getLocalDateKey()}.json`;
       a.click();
-      URL.revokeObjectURL(url);
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
       this.announce('Exported study progress JSON.');
     },
 
