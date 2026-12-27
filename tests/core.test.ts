@@ -174,6 +174,11 @@ describe('Speech comparison helper', () => {
     const miss = compareSpokenHindi(['पानी'], 'किताब');
     assert.equal(miss.matched, false);
   });
+
+  it('does not falsely match empty or punctuation-only transcripts', () => {
+    const empty = compareSpokenHindi(['', '।  '], 'किताब');
+    assert.equal(empty.matched, false);
+  });
 });
 
 describe('Custom JSON validator', () => {

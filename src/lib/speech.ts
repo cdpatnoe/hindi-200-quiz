@@ -7,6 +7,7 @@ interface SpeechRecognitionAlternativeLike {
 
 interface SpeechRecognitionResultLike {
   readonly length: number;
+  readonly isFinal?: boolean;
   readonly [index: number]: SpeechRecognitionAlternativeLike;
 }
 
@@ -16,6 +17,7 @@ interface SpeechRecognitionResultListLike {
 }
 
 interface SpeechRecognitionEventLike extends Event {
+  readonly resultIndex?: number;
   readonly results: SpeechRecognitionResultListLike;
 }
 
@@ -30,6 +32,8 @@ interface SpeechRecognitionLike extends EventTarget {
   start(): void;
   stop(): void;
   abort(): void;
+  onstart: (() => void) | null;
+  onaudiostart: (() => void) | null;
   onresult: ((event: SpeechRecognitionEventLike) => void) | null;
   onerror: ((event: SpeechRecognitionErrorEventLike) => void) | null;
   onend: (() => void) | null;
@@ -258,15 +262,19 @@ export function compareSpokenHindi(
   alternatives: string[],
   targetDevanagari: string,
 ): SpokenComparison {
-  const best = alternatives[0]?.trim() ?? '';
+  const best = alternatives.find((a) => a.trim().length > 0)?.trim() ?? '';
   const stripPunct = (s: string) =>
-    normalizeDevanagari(s, true).replace(/[।,.!?;:'"()-]/g, '').trim();
+    normalizeDevanagari(s, true).replace(/[।॥,.!?;:'"()-]/g, '').trim();
   const targetClean = stripPunct(targetDevanagari);
 
-  const matchedAlt = alternatives.find((alt) => {
-    const cleaned = stripPunct(alt);
-    return cleaned === targetClean || cleaned.includes(targetClean) || targetClean.includes(cleaned);
-  });
+  const matchedAlt =
+    targetClean.length > 0
+      ? alternatives.find((alt) => {
+          const cleaned = stripPunct(alt);
+          if (!cleaned) return false;
+          return cleaned === targetClean || cleaned.includes(targetClean) || targetClean.includes(cleaned);
+        })
+      : undefined;
 
   if (matchedAlt) {
     return {
@@ -289,19 +297,27 @@ let activeRecognition: SpeechRecognitionLike | null = null;
 
 export function stopListening(): void {
   if (activeRecognition) {
+    const rec = activeRecognition;
+    activeRecognition = null;
+    rec.onstart = null;
+    rec.onaudiostart = null;
+    rec.onresult = null;
+    rec.onerror = null;
+    rec.onend = null;
     try {
-      activeRecognition.abort();
+      rec.abort();
     } catch {
       // Ignore
     }
-    activeRecognition = null;
   }
 }
 
 export function listenHindiOnce(handlers: {
+  onStart?: () => void;
+  onInterim?: (transcript: string) => void;
   onResult: (alternatives: string[]) => void;
   onError: (message: string) => void;
-  onEnd: () => void;
+  onEnd: (meta: { gotResult: boolean; gotError: boolean }) => void;
 }): boolean {
   const Ctor = getRecognitionCtor();
   if (!Ctor) return false;
@@ -312,22 +328,50 @@ export function listenHindiOnce(handlers: {
   try {
     const recognition = new Ctor();
     recognition.lang = 'hi-IN';
-    recognition.interimResults = false;
+    recognition.interimResults = true;
     recognition.maxAlternatives = 3;
 
+    let gotResult = false;
+    let gotError = false;
+    let startedNotified = false;
+    const notifyStart = () => {
+      if (activeRecognition !== recognition || startedNotified) return;
+      startedNotified = true;
+      handlers.onStart?.();
+    };
+
+    recognition.onstart = notifyStart;
+    recognition.onaudiostart = notifyStart;
+
     recognition.onresult = (event) => {
-      const alternatives: string[] = [];
-      const firstResult = event.results[0];
-      if (firstResult) {
-        for (let i = 0; i < firstResult.length; i += 1) {
-          const item = firstResult[i];
-          if (item?.transcript) alternatives.push(item.transcript);
+      if (activeRecognition !== recognition) return;
+      const latestResult = event.results[event.results.length - 1];
+      if (!latestResult) return;
+
+      const isFinal = latestResult.isFinal !== false;
+      if (!isFinal) {
+        let interim = '';
+        for (let i = 0; i < event.results.length; i += 1) {
+          const item = event.results[i]?.[0]?.transcript;
+          if (item) interim += (interim ? ' ' : '') + item.trim();
         }
+        if (interim) handlers.onInterim?.(interim);
+        return;
       }
+
+      const alternatives: string[] = [];
+      for (let i = 0; i < latestResult.length; i += 1) {
+        const item = latestResult[i];
+        if (item?.transcript) alternatives.push(item.transcript);
+      }
+      gotResult = true;
       handlers.onResult(alternatives);
     };
 
     recognition.onerror = (event) => {
+      if (activeRecognition !== recognition) return;
+      if (event.error === 'aborted') return;
+      gotError = true;
       if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
         handlers.onError('Microphone permission denied. Allow microphone access in browser settings.');
       } else if (event.error === 'no-speech') {
@@ -340,10 +384,9 @@ export function listenHindiOnce(handlers: {
     };
 
     recognition.onend = () => {
-      if (activeRecognition === recognition) {
-        activeRecognition = null;
-      }
-      handlers.onEnd();
+      if (activeRecognition !== recognition) return;
+      activeRecognition = null;
+      handlers.onEnd({ gotResult, gotError });
     };
 
     activeRecognition = recognition;

@@ -421,8 +421,19 @@
                       <span x-text="isListening && listeningTargetKey === 'quiz-word' ? 'Stop listening' : 'Say word'"></span>
                     </button>
                   </div>
-                  <p x-show="spokenFeedback" class="text-xs font-semibold mt-2 text-ink" x-text="spokenFeedback?.feedback"></p>
-                  <p x-show="spokenError" class="text-xs font-semibold mt-2 text-incorrect-ink" x-text="spokenError"></p>
+                  <div x-show="isListening && listeningTargetKey === 'quiz-word'" x-cloak class="mic-status-panel mt-2.5 text-xs">
+                    <div class="flex items-center gap-2 font-bold">
+                      <span class="mic-pulse-dot" aria-hidden="true"></span>
+                      <span class="mic-wave-bars" aria-hidden="true"><span class="mic-wave-bar"></span><span class="mic-wave-bar"></span><span class="mic-wave-bar"></span></span>
+                      <span x-text="spokenStatus === 'starting' ? 'Starting microphone…' : 'Listening… speak Hindi now'"></span>
+                    </div>
+                    <p x-show="spokenInterim" class="text-sm font-medium text-ink">
+                      Hearing: <span class="font-hindi font-semibold" lang="hi" x-text="spokenInterim"></span>
+                    </p>
+                  </div>
+                  <p x-show="lastSpokenTargetKey === 'quiz-word' && spokenFeedback" class="text-xs font-semibold mt-2" :class="spokenFeedback?.matched ? 'text-correct-ink' : 'text-ink'" x-text="spokenFeedback?.feedback"></p>
+                  <p x-show="lastSpokenTargetKey === 'quiz-word' && spokenStatusMessage" class="text-xs font-medium mt-2 text-ink-muted" x-text="spokenStatusMessage"></p>
+                  <p x-show="lastSpokenTargetKey === 'quiz-word' && spokenError" class="text-xs font-semibold mt-2 text-incorrect-ink" x-text="spokenError"></p>
                   <p x-show="audioError" class="text-xs font-semibold mt-2 text-incorrect-ink" x-text="audioError"></p>
                 </div>
               </template>
@@ -528,8 +539,19 @@
                   <span x-text="isListening && listeningTargetKey === 'flash-word' ? 'Stop' : 'Speak'"></span>
                 </button>
               </div>
-              <p x-show="spokenFeedback" class="text-sm font-semibold mt-2.5" :class="spokenFeedback?.matched ? 'text-correct-ink' : 'text-ink-muted'" x-text="spokenFeedback?.feedback"></p>
-              <p x-show="spokenError" class="text-sm font-semibold mt-2.5 text-incorrect-ink" x-text="spokenError"></p>
+              <div x-show="isListening && listeningTargetKey === 'flash-word'" x-cloak class="mic-status-panel mt-3 text-xs text-left max-w-md mx-auto">
+                <div class="flex items-center gap-2 font-bold">
+                  <span class="mic-pulse-dot" aria-hidden="true"></span>
+                  <span class="mic-wave-bars" aria-hidden="true"><span class="mic-wave-bar"></span><span class="mic-wave-bar"></span><span class="mic-wave-bar"></span></span>
+                  <span x-text="spokenStatus === 'starting' ? 'Starting microphone…' : 'Listening… speak Hindi now'"></span>
+                </div>
+                <p x-show="spokenInterim" class="text-sm font-medium text-ink">
+                  Hearing: <span class="font-hindi font-semibold" lang="hi" x-text="spokenInterim"></span>
+                </p>
+              </div>
+              <p x-show="lastSpokenTargetKey === 'flash-word' && spokenFeedback" class="text-sm font-semibold mt-2.5" :class="spokenFeedback?.matched ? 'text-correct-ink' : 'text-ink-muted'" x-text="spokenFeedback?.feedback"></p>
+              <p x-show="lastSpokenTargetKey === 'flash-word' && spokenStatusMessage" class="text-sm font-medium mt-2.5 text-ink-muted" x-text="spokenStatusMessage"></p>
+              <p x-show="lastSpokenTargetKey === 'flash-word' && spokenError" class="text-sm font-semibold mt-2.5 text-incorrect-ink" x-text="spokenError"></p>
               <p x-show="audioError" class="text-sm font-semibold mt-2.5 text-incorrect-ink" x-text="audioError"></p>
             </div>
 
@@ -600,6 +622,19 @@
                       <span x-text="isListening && listeningTargetKey === 'flash-sentence' ? 'Stop' : 'Shadow sentence'"></span>
                     </button>
                   </div>
+                  <div x-show="isListening && listeningTargetKey === 'flash-sentence'" x-cloak class="mic-status-panel mt-2.5 text-xs">
+                    <div class="flex items-center gap-2 font-bold">
+                      <span class="mic-pulse-dot" aria-hidden="true"></span>
+                      <span class="mic-wave-bars" aria-hidden="true"><span class="mic-wave-bar"></span><span class="mic-wave-bar"></span><span class="mic-wave-bar"></span></span>
+                      <span x-text="spokenStatus === 'starting' ? 'Starting microphone…' : 'Listening… read the sentence aloud'"></span>
+                    </div>
+                    <p x-show="spokenInterim" class="text-sm font-medium text-ink">
+                      Hearing: <span class="font-hindi font-semibold" lang="hi" x-text="spokenInterim"></span>
+                    </p>
+                  </div>
+                  <p x-show="lastSpokenTargetKey === 'flash-sentence' && spokenFeedback" class="text-xs font-semibold mt-2" :class="spokenFeedback?.matched ? 'text-correct-ink' : 'text-ink-muted'" x-text="spokenFeedback?.feedback"></p>
+                  <p x-show="lastSpokenTargetKey === 'flash-sentence' && spokenStatusMessage" class="text-xs font-medium mt-2 text-ink-muted" x-text="spokenStatusMessage"></p>
+                  <p x-show="lastSpokenTargetKey === 'flash-sentence' && spokenError" class="text-xs font-semibold mt-2 text-incorrect-ink" x-text="spokenError"></p>
                 </div>
               </template>
 
@@ -1391,8 +1426,19 @@
           </button>
         </div>
 
-        <p x-show="spokenFeedback" class="text-sm font-semibold" :class="spokenFeedback?.matched ? 'text-correct-ink' : 'text-ink-muted'" x-text="spokenFeedback?.feedback"></p>
-        <p x-show="spokenError" class="text-sm font-semibold text-incorrect-ink" x-text="spokenError"></p>
+        <div x-show="isListening && listeningTargetKey === 'modal-word'" x-cloak class="mic-status-panel text-xs">
+          <div class="flex items-center gap-2 font-bold">
+            <span class="mic-pulse-dot" aria-hidden="true"></span>
+            <span class="mic-wave-bars" aria-hidden="true"><span class="mic-wave-bar"></span><span class="mic-wave-bar"></span><span class="mic-wave-bar"></span></span>
+            <span x-text="spokenStatus === 'starting' ? 'Starting microphone…' : 'Listening… speak Hindi now'"></span>
+          </div>
+          <p x-show="spokenInterim" class="text-sm font-medium text-ink">
+            Hearing: <span class="font-hindi font-semibold" lang="hi" x-text="spokenInterim"></span>
+          </p>
+        </div>
+        <p x-show="lastSpokenTargetKey === 'modal-word' && spokenFeedback" class="text-sm font-semibold" :class="spokenFeedback?.matched ? 'text-correct-ink' : 'text-ink-muted'" x-text="spokenFeedback?.feedback"></p>
+        <p x-show="lastSpokenTargetKey === 'modal-word' && spokenStatusMessage" class="text-sm font-medium text-ink-muted" x-text="spokenStatusMessage"></p>
+        <p x-show="lastSpokenTargetKey === 'modal-word' && spokenError" class="text-sm font-semibold text-incorrect-ink" x-text="spokenError"></p>
         <p x-show="audioError" class="text-sm font-semibold text-incorrect-ink" x-text="audioError"></p>
       </div>
     </dialog>

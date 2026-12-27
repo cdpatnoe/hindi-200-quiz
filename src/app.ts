@@ -102,6 +102,10 @@ export function createShabdaApp() {
     recognitionAvailable: false,
     isListening: false,
     listeningTargetKey: '',
+    lastSpokenTargetKey: '',
+    spokenStatus: '' as '' | 'starting' | 'listening',
+    spokenInterim: '',
+    spokenStatusMessage: '',
     spokenFeedback: null as SpokenComparison | null,
     spokenError: '',
     audioError: '',
@@ -672,6 +676,10 @@ export function createShabdaApp() {
       stopListening();
       this.isListening = false;
       this.listeningTargetKey = '';
+      this.lastSpokenTargetKey = '';
+      this.spokenStatus = '';
+      this.spokenInterim = '';
+      this.spokenStatusMessage = '';
       this.spokenFeedback = null;
       this.spokenError = '';
       this.audioError = '';
@@ -771,11 +779,19 @@ export function createShabdaApp() {
         stopListening();
         this.isListening = false;
         this.listeningTargetKey = '';
+        this.spokenStatus = '';
+        this.spokenInterim = '';
+        this.spokenStatusMessage = 'Stopped listening. Tap again to try.';
+        this.lastSpokenTargetKey = targetKey;
+        this.announce('Stopped listening.');
         return;
       }
 
       this.spokenFeedback = null;
       this.spokenError = '';
+      this.spokenInterim = '';
+      this.spokenStatusMessage = '';
+      this.lastSpokenTargetKey = targetKey;
 
       if (!this.recognitionAvailable) {
         this.spokenError =
@@ -786,29 +802,54 @@ export function createShabdaApp() {
 
       this.isListening = true;
       this.listeningTargetKey = targetKey;
+      this.spokenStatus = 'starting';
       this.announce('Listening for Hindi pronunciation. Speak now.');
 
       const started = listenHindiOnce({
+        onStart: () => {
+          if (!this.isListening || this.listeningTargetKey !== targetKey) return;
+          this.spokenStatus = 'listening';
+        },
+        onInterim: (transcript) => {
+          if (!this.isListening || this.listeningTargetKey !== targetKey) return;
+          this.spokenStatus = 'listening';
+          this.spokenInterim = transcript;
+        },
         onResult: (alternatives) => {
           const result = compareSpokenHindi(alternatives, targetText);
+          this.spokenInterim = '';
+          this.spokenStatusMessage = '';
           this.spokenFeedback = result;
           this.spokenError = '';
+          this.lastSpokenTargetKey = targetKey;
           this.announce(result.feedback);
         },
         onError: (message) => {
+          this.spokenInterim = '';
+          this.spokenStatusMessage = '';
           this.spokenError = message;
           this.spokenFeedback = null;
+          this.lastSpokenTargetKey = targetKey;
           this.announce(message);
         },
-        onEnd: () => {
+        onEnd: ({ gotResult, gotError }) => {
           this.isListening = false;
           this.listeningTargetKey = '';
+          this.spokenStatus = '';
+          this.spokenInterim = '';
+          if (!gotResult && !gotError && !this.spokenError && !this.spokenFeedback) {
+            this.spokenStatusMessage =
+              'No speech was picked up. Check your microphone and tap again to retry.';
+            this.announce(this.spokenStatusMessage);
+          }
         },
       });
 
       if (!started) {
         this.isListening = false;
         this.listeningTargetKey = '';
+        this.spokenStatus = '';
+        this.spokenInterim = '';
       }
     },
 
