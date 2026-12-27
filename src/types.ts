@@ -67,6 +67,8 @@ export interface StoredState {
   stats: StudyStats;
   settings: AppSettings;
   customDataset: WordDataset | null;
+  recentWordIds?: number[];
+  consecutiveWrong?: number;
 }
 
 export interface QuizQuestion {

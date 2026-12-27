@@ -149,7 +149,7 @@ describe('Quiz generator & Leitner spaced repetition', () => {
     assert.ok(scriptQs.every((q) => q.direction === 'hi-to-tr'));
   });
 
-  it('advances Leitner boxes on correct answers and prioritizes missed words', () => {
+  it('advances Leitner boxes on correct answers and prioritizes missed words statistically', () => {
     const now = 1_700_000_000_000;
     let map = {};
     map = applyReviewResult(map, 1, true, now);
@@ -160,9 +160,52 @@ describe('Quiz generator & Leitner spaced repetition', () => {
     map = applyReviewResult(map, 2, false, now);
     assert.equal(getMasteryLabel(map[2]), 'Learning');
 
-    const queue = buildStudyQueue(dataset.words.slice(0, 5), map, 0);
-    assert.equal(queue[0]?.id, 2, 'Struggling word should appear first in queue');
-    assert.equal(queue[queue.length - 1]?.id, 1, 'Mastered word should appear last in queue');
+    // Run 400 draws with a deterministic PRNG: struggling word (id=2) should lead far more often than mastered (id=1)
+    let seed = 42;
+    const rng = () => {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return seed / 0x1_0000_0000;
+    };
+    let strugglingFirst = 0;
+    let masteredFirst = 0;
+    const sample = dataset.words.slice(0, 5);
+    for (let i = 0; i < 400; i += 1) {
+      const queue = buildStudyQueue(sample, map, 0, { rng, now });
+      assert.equal(queue.length, sample.length);
+      assert.equal(new Set(queue.map((w) => w.id)).size, sample.length, 'No duplicate words inside a session');
+      if (queue[0]?.id === 2) strugglingFirst += 1;
+      if (queue[0]?.id === 1) masteredFirst += 1;
+    }
+    assert.ok(strugglingFirst > masteredFirst * 2, `Expected struggling (${strugglingFirst}) to lead well above mastered (${masteredFirst})`);
+    // Ensure mastered words still occasionally appear first (organic mixing rather than hard bucket lock)
+    assert.ok(masteredFirst > 0, 'Expected mastered word to mix into the front occasionally');
+  });
+
+  it('respects recent-history cooldown and triggers confidence boost after 3 misses', () => {
+    const now = 1_700_000_000_000;
+    let map = {};
+    map = applyReviewResult(map, 1, true, now);
+    map = applyReviewResult(map, 1, true, now);
+    map = applyReviewResult(map, 1, true, now); // box 3 (easy/mastered)
+    map = applyReviewResult(map, 2, false, now); // box 1 (struggling)
+
+    const sample = dataset.words.slice(0, 6);
+    // Cooldown keeps words 2 and 3 out of the opening slots of a 3-word session
+    const cooled = buildStudyQueue(sample, map, 10, {
+      recentWordIds: [2, 3],
+      cooldownSize: 2,
+      now,
+      rng: () => 0.1,
+    });
+    assert.ok(!cooled.slice(0, 4).some((w) => w.id === 2 || w.id === 3));
+
+    // After 3 consecutive misses, queue opens with easy/mastered word id=1
+    const boosted = buildStudyQueue(sample, map, 10, {
+      consecutiveWrong: 3,
+      now,
+      rng: () => 0,
+    });
+    assert.equal(boosted[0]?.id, 1, 'Expected confidence boost word (box >= 3) at index 0');
   });
 });
 

@@ -48,6 +48,8 @@ export function getDefaultState(): StoredState {
     stats: getDefaultStats(),
     settings: getDefaultSettings(),
     customDataset: null,
+    recentWordIds: [],
+    consecutiveWrong: 0,
   };
 }
 
@@ -142,6 +144,15 @@ export function loadStoredState(): StoredState {
         parsed.customDataset && validateWordDataset(parsed.customDataset).ok
           ? parsed.customDataset
           : null,
+      recentWordIds: Array.isArray(parsed.recentWordIds)
+        ? parsed.recentWordIds
+            .filter((id): id is number => typeof id === 'number' && Number.isFinite(id))
+            .slice(-50)
+        : [],
+      consecutiveWrong:
+        typeof parsed.consecutiveWrong === 'number' && Number.isFinite(parsed.consecutiveWrong)
+          ? Math.max(0, Math.round(parsed.consecutiveWrong))
+          : 0,
     };
   } catch {
     return fallback;

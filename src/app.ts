@@ -5,9 +5,13 @@ import {
   applyReviewResult,
   buildQuizQuestions,
   buildStudyQueue,
+  CONFIDENCE_BOOST_THRESHOLD,
+  DEFAULT_COOLDOWN_SIZE,
   filterWordsByCategory,
   getMasteryLabel,
   isDueForReview,
+  pickConfidenceWord,
+  pushRecentWordId,
   shuffle,
   updateStudyStats,
 } from './lib/quiz';
@@ -123,6 +127,8 @@ export function createShabdaApp() {
     progress: initial.progress as Record<number, WordProgress>,
     stats: initial.stats,
     settings: initial.settings as AppSettings,
+    recentWordIds: (initial.recentWordIds ?? []) as number[],
+    consecutiveWrong: (initial.consecutiveWrong ?? 0) as number,
 
     // Multiple Choice Quiz state
     quizQuestions: [] as QuizQuestion[],
@@ -355,8 +361,31 @@ export function createShabdaApp() {
         stats: this.stats,
         settings: this.settings,
         customDataset: this.customDataset,
+        recentWordIds: this.recentWordIds,
+        consecutiveWrong: this.consecutiveWrong,
       };
       saveStoredState(snapshot);
+    },
+
+    recordWordOutcome(wordId: number, isCorrect: boolean) {
+      this.progress = applyReviewResult(this.progress, wordId, isCorrect);
+      this.stats = updateStudyStats(this.stats, isCorrect);
+      const maxCooldown = Math.max(
+        0,
+        Math.min(DEFAULT_COOLDOWN_SIZE, Math.floor(this.words.length / 2)),
+      );
+      this.recentWordIds = pushRecentWordId(this.recentWordIds, wordId, maxCooldown);
+      this.consecutiveWrong = isCorrect ? 0 : this.consecutiveWrong + 1;
+    },
+
+    pickMidSessionConfidenceWord(usedIds: Set<number>): HindiWord | null {
+      if (this.consecutiveWrong < CONFIDENCE_BOOST_THRESHOLD) return null;
+      const pool = this.filteredPool.filter((w) => !usedIds.has(w.id));
+      const boost = pickConfidenceWord(pool, this.progress);
+      if (boost) {
+        this.consecutiveWrong = 0;
+      }
+      return boost;
     },
 
     announce(message: string) {
@@ -944,7 +973,10 @@ export function createShabdaApp() {
       const pool = customWords && customWords.length > 0 ? customWords : this.filteredPool;
       const chosen = customWords
         ? shuffle(customWords)
-        : buildStudyQueue(pool, this.progress, this.settings.quizLength);
+        : buildStudyQueue(pool, this.progress, this.settings.quizLength, {
+            recentWordIds: this.recentWordIds,
+            consecutiveWrong: this.consecutiveWrong,
+          });
       this.quizQuestions = buildQuizQuestions(this.words, chosen, this.settings.quizDirection);
       this.quizIndex = 0;
       this.quizSelectedId = null;
@@ -965,8 +997,7 @@ export function createShabdaApp() {
       this.quizAnswered = true;
       this.quizCorrect = isCorrect;
 
-      this.progress = applyReviewResult(this.progress, q.word.id, isCorrect);
-      this.stats = updateStudyStats(this.stats, isCorrect);
+      this.recordWordOutcome(q.word.id, isCorrect);
       if (this.quizSummary) {
         this.quizSummary.answered += 1;
         if (isCorrect) {
@@ -994,6 +1025,15 @@ export function createShabdaApp() {
         );
       } else {
         this.quizIndex += 1;
+        const usedIds = new Set(this.quizQuestions.slice(0, this.quizIndex).map((item) => item.word.id));
+        const boost = this.pickMidSessionConfidenceWord(usedIds);
+        if (boost) {
+          const [boostQ] = buildQuizQuestions(this.words, [boost], this.settings.quizDirection);
+          if (boostQ) {
+            this.quizQuestions[this.quizIndex] = boostQ;
+            this.persist();
+          }
+        }
         this.quizSelectedId = null;
         this.quizAnswered = false;
         this.quizCorrect = false;
@@ -1010,7 +1050,10 @@ export function createShabdaApp() {
       const pool = customWords && customWords.length > 0 ? customWords : this.filteredPool;
       this.flashQueue = customWords
         ? shuffle(customWords)
-        : buildStudyQueue(pool, this.progress, this.settings.quizLength);
+        : buildStudyQueue(pool, this.progress, this.settings.quizLength, {
+            recentWordIds: this.recentWordIds,
+            consecutiveWrong: this.consecutiveWrong,
+          });
       this.flashIndex = 0;
       this.flashRevealed = false;
       this.flashSummary = { answered: 0, correct: 0, missed: [] };
@@ -1032,8 +1075,7 @@ export function createShabdaApp() {
       const word = this.currentFlash;
       if (!word) return;
       this.clearSpokenFeedback();
-      this.progress = applyReviewResult(this.progress, word.id, gotIt);
-      this.stats = updateStudyStats(this.stats, gotIt);
+      this.recordWordOutcome(word.id, gotIt);
       if (this.flashSummary) {
         this.flashSummary.answered += 1;
         if (gotIt) {
@@ -1042,15 +1084,21 @@ export function createShabdaApp() {
           this.flashSummary.missed.push(word);
         }
       }
-      this.persist();
 
       if (this.flashIndex + 1 >= this.flashQueue.length) {
         this.flashIndex = this.flashQueue.length;
+        this.persist();
         this.announce(
           `Flashcard session complete. ${this.flashSummary?.correct ?? 0} of ${this.flashSummary?.answered ?? 0} marked known.`,
         );
       } else {
         this.flashIndex += 1;
+        const usedIds = new Set(this.flashQueue.slice(0, this.flashIndex).map((w) => w.id));
+        const boost = this.pickMidSessionConfidenceWord(usedIds);
+        if (boost) {
+          this.flashQueue[this.flashIndex] = boost;
+        }
+        this.persist();
         this.flashRevealed = false;
         this.announce(gotIt ? 'Marked Got it. Next card.' : 'Marked Still learning. Next card.');
       }
@@ -1066,7 +1114,10 @@ export function createShabdaApp() {
       const pool = customWords && customWords.length > 0 ? customWords : this.filteredPool;
       this.typingQueue = customWords
         ? shuffle(customWords)
-        : buildStudyQueue(pool, this.progress, this.settings.quizLength);
+        : buildStudyQueue(pool, this.progress, this.settings.quizLength, {
+            recentWordIds: this.recentWordIds,
+            consecutiveWrong: this.consecutiveWrong,
+          });
       this.typingIndex = 0;
       this.typingInput = '';
       this.typingResult = null;
@@ -1135,8 +1186,7 @@ export function createShabdaApp() {
 
       const result = checkTypingAnswer(word, this.settings.typingDirection, this.typingInput);
       this.typingResult = result;
-      this.progress = applyReviewResult(this.progress, word.id, result.correct);
-      this.stats = updateStudyStats(this.stats, result.correct);
+      this.recordWordOutcome(word.id, result.correct);
       if (this.typingSummary) {
         this.typingSummary.answered += 1;
         if (result.correct) {
@@ -1164,8 +1214,7 @@ export function createShabdaApp() {
         ],
         feedback: `Skipped. Answer: ${word.devanagari} (${word.transliteration}) — ${word.english}.`,
       };
-      this.progress = applyReviewResult(this.progress, word.id, false);
-      this.stats = updateStudyStats(this.stats, false);
+      this.recordWordOutcome(word.id, false);
       if (this.typingSummary) {
         this.typingSummary.answered += 1;
         this.typingSummary.missed.push(word);
@@ -1183,6 +1232,12 @@ export function createShabdaApp() {
         );
       } else {
         this.typingIndex += 1;
+        const usedIds = new Set(this.typingQueue.slice(0, this.typingIndex).map((w) => w.id));
+        const boost = this.pickMidSessionConfidenceWord(usedIds);
+        if (boost) {
+          this.typingQueue[this.typingIndex] = boost;
+          this.persist();
+        }
         this.typingInput = '';
         this.typingResult = null;
         this.typingShowHint = false;
@@ -1281,6 +1336,8 @@ export function createShabdaApp() {
         }
         this.customDataset = result.dataset;
         this.progress = {};
+        this.recentWordIds = [];
+        this.consecutiveWrong = 0;
         this.persist();
         this.startQuizSession();
         this.startFlashSession();
@@ -1299,6 +1356,8 @@ export function createShabdaApp() {
     restoreBundledDataset() {
       this.customDataset = null;
       this.progress = {};
+      this.recentWordIds = [];
+      this.consecutiveWrong = 0;
       this.persist();
       this.startQuizSession();
       this.startFlashSession();
@@ -1335,6 +1394,8 @@ export function createShabdaApp() {
       const defaults = getDefaultState();
       this.progress = defaults.progress;
       this.stats = getDefaultStats();
+      this.recentWordIds = [];
+      this.consecutiveWrong = 0;
       this.persist();
       this.startQuizSession();
       this.startFlashSession();
