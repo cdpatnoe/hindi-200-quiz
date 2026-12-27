@@ -371,12 +371,12 @@
               <!-- Example sentence in context -->
               <template x-if="sentenceFor(currentQuiz.word.id)">
                 <div class="mt-3 pt-3 border-t border-current/25 text-ink">
-                  <p class="text-xs font-semibold uppercase tracking-wide text-ink-muted mb-1">In a sentence <span class="normal-case font-normal">· Tap any word</span></p>
+                  <p class="text-xs font-semibold uppercase tracking-wide text-ink-muted mb-1">In a sentence <span id="quiz-sentence-hint" class="normal-case font-normal">· Tap word to hear · Hold to define</span></p>
                   <p class="font-hindi text-2xl sm:text-[1.7rem] font-semibold text-ink leading-snug flex flex-wrap items-center gap-x-0.5 gap-y-1" lang="hi">
                     <template x-for="(tok, ti) in tokenizeSentence(sentenceFor(currentQuiz.word.id).devanagari)" :key="ti + '-' + tok.text">
                       <span class="inline-flex items-center">
                         <template x-if="tok.isWord">
-                          <button type="button" @click="openWordModal(tok.clean)" class="sentence-word-btn" lang="hi" :aria-label="tok.text + ' — define and hear'" x-text="tok.text"></button>
+                          <button type="button" @pointerdown="startWordPress($event, tok.clean)" @pointermove="moveWordPress($event)" @pointerup="cancelWordPress()" @pointerleave="cancelWordPress()" @pointercancel="cancelWordPress()" @click="handleWordClick($event, tok.clean)" @contextmenu="handleWordContextMenu($event, tok.clean)" @keydown="handleWordKeydown($event, tok.clean)" aria-describedby="quiz-sentence-hint" class="sentence-word-btn" lang="hi" x-text="tok.text"></button>
                         </template>
                         <template x-if="!tok.isWord">
                           <span x-text="tok.text"></span>
@@ -552,12 +552,12 @@
 
               <template x-if="sentenceFor(currentFlash.id)">
                 <div class="rounded-xl bg-surface-subtle border border-border-subtle p-4">
-                  <p class="text-xs font-semibold uppercase tracking-wide text-ink-muted mb-1">Example sentence <span class="normal-case font-normal">· Tap any word</span></p>
+                  <p class="text-xs font-semibold uppercase tracking-wide text-ink-muted mb-1">Example sentence <span id="cards-sentence-hint" class="normal-case font-normal">· Tap word to hear · Hold to define</span></p>
                   <p class="font-hindi text-2xl sm:text-[1.7rem] font-semibold text-ink leading-snug flex flex-wrap items-center gap-x-0.5 gap-y-1" lang="hi">
                     <template x-for="(tok, ti) in tokenizeSentence(sentenceFor(currentFlash.id).devanagari)" :key="ti + '-' + tok.text">
                       <span class="inline-flex items-center">
                         <template x-if="tok.isWord">
-                          <button type="button" @click="openWordModal(tok.clean)" class="sentence-word-btn" lang="hi" :aria-label="tok.text + ' — define and hear'" x-text="tok.text"></button>
+                          <button type="button" @pointerdown="startWordPress($event, tok.clean)" @pointermove="moveWordPress($event)" @pointerup="cancelWordPress()" @pointerleave="cancelWordPress()" @pointercancel="cancelWordPress()" @click="handleWordClick($event, tok.clean)" @contextmenu="handleWordContextMenu($event, tok.clean)" @keydown="handleWordKeydown($event, tok.clean)" aria-describedby="cards-sentence-hint" class="sentence-word-btn" lang="hi" x-text="tok.text"></button>
                         </template>
                         <template x-if="!tok.isWord">
                           <span x-text="tok.text"></span>
@@ -821,12 +821,12 @@
 
               <template x-if="sentenceFor(currentTyping.id)">
                 <div class="mt-3 pt-3 border-t border-current/25 text-ink">
-                  <p class="text-xs font-semibold uppercase tracking-wide text-ink-muted mb-1">In a sentence <span class="normal-case font-normal">· Tap any word</span></p>
+                  <p class="text-xs font-semibold uppercase tracking-wide text-ink-muted mb-1">In a sentence <span id="typing-sentence-hint" class="normal-case font-normal">· Tap word to hear · Hold to define</span></p>
                   <p class="font-hindi text-2xl sm:text-[1.7rem] font-semibold text-ink leading-snug flex flex-wrap items-center gap-x-0.5 gap-y-1" lang="hi">
                     <template x-for="(tok, ti) in tokenizeSentence(sentenceFor(currentTyping.id).devanagari)" :key="ti + '-' + tok.text">
                       <span class="inline-flex items-center">
                         <template x-if="tok.isWord">
-                          <button type="button" @click="openWordModal(tok.clean)" class="sentence-word-btn" lang="hi" :aria-label="tok.text + ' — define and hear'" x-text="tok.text"></button>
+                          <button type="button" @pointerdown="startWordPress($event, tok.clean)" @pointermove="moveWordPress($event)" @pointerup="cancelWordPress()" @pointerleave="cancelWordPress()" @pointercancel="cancelWordPress()" @click="handleWordClick($event, tok.clean)" @contextmenu="handleWordContextMenu($event, tok.clean)" @keydown="handleWordKeydown($event, tok.clean)" aria-describedby="typing-sentence-hint" class="sentence-word-btn" lang="hi" x-text="tok.text"></button>
                         </template>
                         <template x-if="!tok.isWord">
                           <span x-text="tok.text"></span>
@@ -993,12 +993,12 @@
                 <details class="mt-3 pt-2.5 border-t border-border-subtle">
                   <summary class="text-xs font-semibold text-peacock cursor-pointer py-1">Example sentence</summary>
                   <div class="mt-1.5 space-y-0.5">
-                    <p class="text-xs text-ink-muted mb-0.5">Tap any word for definition &amp; audio</p>
+                    <p :id="'word-sentence-hint-' + word.id" class="text-xs text-ink-muted mb-0.5">Tap word to hear · Hold to define</p>
                     <p class="font-hindi text-xl sm:text-2xl font-semibold text-ink leading-snug flex flex-wrap items-center gap-x-0.5 gap-y-1" lang="hi">
                     <template x-for="(tok, ti) in tokenizeSentence(sentenceFor(word.id).devanagari)" :key="ti + '-' + tok.text">
                       <span class="inline-flex items-center">
                         <template x-if="tok.isWord">
-                          <button type="button" @click="openWordModal(tok.clean)" class="sentence-word-btn" lang="hi" :aria-label="tok.text + ' — define and hear'" x-text="tok.text"></button>
+                          <button type="button" @pointerdown="startWordPress($event, tok.clean)" @pointermove="moveWordPress($event)" @pointerup="cancelWordPress()" @pointerleave="cancelWordPress()" @pointercancel="cancelWordPress()" @click="handleWordClick($event, tok.clean)" @contextmenu="handleWordContextMenu($event, tok.clean)" @keydown="handleWordKeydown($event, tok.clean)" :aria-describedby="'word-sentence-hint-' + word.id" class="sentence-word-btn" lang="hi" x-text="tok.text"></button>
                         </template>
                         <template x-if="!tok.isWord">
                           <span x-text="tok.text"></span>
@@ -1275,6 +1275,38 @@
             <span x-text="audioCaching ? 'Saving audio…' : 'Save all 400 clips for offline'"></span>
           </button>
           <p x-show="audioCacheStatus" class="text-xs font-semibold text-peacock-soft-ink" x-text="audioCacheStatus"></p>
+        </section>
+
+        <!-- Keyboard Shortcuts -->
+        <section class="border-t border-border-subtle pt-4 space-y-2.5">
+          <h3 class="text-sm font-bold uppercase tracking-wider text-ink-muted">Keyboard Shortcuts</h3>
+          <ul class="space-y-2 text-xs text-ink">
+            <li class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-ink-muted">Quiz answer choices</span>
+              <span class="inline-flex items-center gap-1"><kbd class="kbd-key">1</kbd>–<kbd class="kbd-key">4</kbd></span>
+            </li>
+            <li class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-ink-muted">Next quiz question (after answering)</span>
+              <kbd class="kbd-key">→</kbd>
+            </li>
+            <li class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-ink-muted">Flashcard rating (when revealed)</span>
+              <span class="inline-flex items-center gap-1"><kbd class="kbd-key">←</kbd> Learn · <kbd class="kbd-key">→</kbd> Got it</span>
+            </li>
+            <li class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-ink-muted">Focused sentence word: hear audio</span>
+              <span class="inline-flex items-center gap-1"><kbd class="kbd-key">Enter</kbd> / <kbd class="kbd-key">Space</kbd></span>
+            </li>
+            <li class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-ink-muted">Focused sentence word: open definition</span>
+              <span class="inline-flex items-center gap-1"><kbd class="kbd-key">D</kbd> / <kbd class="kbd-key">I</kbd> / <kbd class="kbd-key">Shift</kbd>+<kbd class="kbd-key">F10</kbd></span>
+            </li>
+            <li class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-ink-muted">Close open dialog</span>
+              <kbd class="kbd-key">Esc</kbd>
+            </li>
+          </ul>
+          <p class="text-xs text-ink-muted">On touch screens or mouse, tap a sentence word to hear it; press and hold (or right-click) to open its definition.</p>
         </section>
 
         <!-- Install PWA on Android -->

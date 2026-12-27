@@ -56,13 +56,29 @@ export function isRecognitionSupported(): boolean {
 
 let activeAudio: HTMLAudioElement | null = null;
 let speakTimer: number | null = null;
+let activeVoicesChangedHandler: (() => void) | null = null;
+
+function clampRate(rate: number, fallback: number): number {
+  const safe = Number.isFinite(rate) ? rate : fallback;
+  return Math.min(2, Math.max(0.5, safe));
+}
 
 export function stopSpeaking(): void {
   if (speakTimer !== null) {
     window.clearTimeout(speakTimer);
     speakTimer = null;
   }
+  if (activeVoicesChangedHandler && isSpeechSupported()) {
+    try {
+      window.speechSynthesis.removeEventListener('voiceschanged', activeVoicesChangedHandler);
+    } catch {
+      // Ignore
+    }
+    activeVoicesChangedHandler = null;
+  }
   if (activeAudio) {
+    activeAudio.onerror = null;
+    activeAudio.onended = null;
     try {
       activeAudio.pause();
       activeAudio.currentTime = 0;
@@ -107,6 +123,7 @@ export function speakHindiTts(
   try {
     const synth = window.speechSynthesis;
     stopSpeaking();
+    const safeRate = clampRate(rate, 0.88);
 
     const startUtterance = () => {
       const voices = synth.getVoices();
@@ -121,7 +138,7 @@ export function speakHindiTts(
 
       const utterance = new SpeechSynthesisUtterance(text);
       utterance.lang = 'hi-IN';
-      utterance.rate = rate;
+      utterance.rate = safeRate;
       if (hindiVoice) {
         utterance.voice = hindiVoice;
       }
@@ -142,9 +159,17 @@ export function speakHindiTts(
       const runOnce = () => {
         if (started) return;
         started = true;
+        if (speakTimer !== null) {
+          window.clearTimeout(speakTimer);
+          speakTimer = null;
+        }
+        if (activeVoicesChangedHandler === runOnce) {
+          activeVoicesChangedHandler = null;
+        }
         synth.removeEventListener('voiceschanged', runOnce);
         startUtterance();
       };
+      activeVoicesChangedHandler = runOnce;
       synth.addEventListener('voiceschanged', runOnce);
       speakTimer = window.setTimeout(runOnce, 250);
     } else {
@@ -168,7 +193,7 @@ export function playAudioFile(
 
   const audio = new Audio(url);
   audio.preload = 'auto';
-  audio.playbackRate = rate;
+  audio.playbackRate = clampRate(rate, 1);
   // Keep natural pitch when slowing down for shadowing
   if ('preservesPitch' in audio) {
     audio.preservesPitch = true;
@@ -180,7 +205,7 @@ export function playAudioFile(
     if (activeAudio !== audio) return;
     activeAudio = null;
     if (fallbackText) {
-      speakHindiTts(fallbackText, Math.min(1, rate * 0.88), onError);
+      speakHindiTts(fallbackText, Math.min(1, clampRate(rate, 1) * 0.88), onError);
     } else {
       onError?.('Could not play Hindi audio clip.');
     }
@@ -192,17 +217,27 @@ export function playAudioFile(
     }
   };
 
-  const playPromise = audio.play();
-  if (playPromise && typeof playPromise.catch === 'function') {
-    playPromise.catch(() => {
-      if (activeAudio !== audio) return;
-      activeAudio = null;
-      if (fallbackText) {
-        speakHindiTts(fallbackText, Math.min(1, rate * 0.88), onError);
-      } else {
-        onError?.('Audio playback was blocked. Tap the button again or check device mute switch.');
-      }
-    });
+  try {
+    const playPromise = audio.play();
+    if (playPromise && typeof playPromise.catch === 'function') {
+      playPromise.catch(() => {
+        if (activeAudio !== audio) return;
+        activeAudio = null;
+        if (fallbackText) {
+          speakHindiTts(fallbackText, Math.min(1, clampRate(rate, 1) * 0.88), onError);
+        } else {
+          onError?.('Audio playback was blocked. Tap the button again or check device mute switch.');
+        }
+      });
+    }
+  } catch {
+    if (activeAudio !== audio) return;
+    activeAudio = null;
+    if (fallbackText) {
+      speakHindiTts(fallbackText, Math.min(1, clampRate(rate, 1) * 0.88), onError);
+    } else {
+      onError?.('Could not start Hindi audio clip.');
+    }
   }
 }
 

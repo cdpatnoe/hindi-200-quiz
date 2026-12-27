@@ -55,21 +55,82 @@ export function loadStoredState(): StoredState {
   try {
     const raw = localStorage.getItem(STATE_KEY);
     if (!raw) return fallback;
-    const parsed = JSON.parse(raw) as Partial<StoredState>;
+    const rawParsed = JSON.parse(raw) as unknown;
+    if (!rawParsed || typeof rawParsed !== 'object' || Array.isArray(rawParsed)) {
+      return fallback;
+    }
+    const parsed = rawParsed as Partial<StoredState>;
     const today = getLocalDateKey();
-    const rawStats = { ...fallback.stats, ...(parsed.stats ?? {}) };
+    const rawStats = {
+      ...fallback.stats,
+      ...(parsed.stats && typeof parsed.stats === 'object' && !Array.isArray(parsed.stats)
+        ? parsed.stats
+        : {}),
+    };
     if (rawStats.todayDate !== today) {
       rawStats.todayDate = today;
       rawStats.todayReviewed = 0;
     }
 
+    const mergedSettings = {
+      ...fallback.settings,
+      ...(parsed.settings && typeof parsed.settings === 'object' && !Array.isArray(parsed.settings)
+        ? parsed.settings
+        : {}),
+    };
+    const safeDailyGoal = Number.isFinite(mergedSettings.dailyGoal)
+      ? Math.min(200, Math.max(5, Math.round(mergedSettings.dailyGoal)))
+      : fallback.settings.dailyGoal;
+    const validQuizLengths: readonly AppSettings['quizLength'][] = [10, 20, 30, 0];
+    const safeQuizLength: AppSettings['quizLength'] = validQuizLengths.includes(
+      mergedSettings.quizLength,
+    )
+      ? mergedSettings.quizLength
+      : fallback.settings.quizLength;
+    const validQuizDirs: readonly AppSettings['quizDirection'][] = [
+      'hi-to-en',
+      'en-to-hi',
+      'hi-to-tr',
+      'mixed',
+    ];
+    const validTypingDirs: readonly AppSettings['typingDirection'][] = [
+      'hi-to-en',
+      'hi-to-tr',
+      'en-to-hi-script',
+      'en-to-tr',
+    ];
+    const validCategories: readonly AppSettings['categoryFilter'][] = [
+      'all',
+      'noun',
+      'verb',
+      'adjective',
+      'review',
+    ];
+
     const themePref = readStoredTheme();
     return {
-      progress: parsed.progress && typeof parsed.progress === 'object' ? parsed.progress : {},
+      progress:
+        parsed.progress && typeof parsed.progress === 'object' && !Array.isArray(parsed.progress)
+          ? parsed.progress
+          : {},
       stats: rawStats,
       settings: {
-        ...fallback.settings,
-        ...(parsed.settings ?? {}),
+        ...mergedSettings,
+        showTransliteration:
+          typeof mergedSettings.showTransliteration === 'boolean'
+            ? mergedSettings.showTransliteration
+            : fallback.settings.showTransliteration,
+        quizDirection: validQuizDirs.includes(mergedSettings.quizDirection)
+          ? mergedSettings.quizDirection
+          : fallback.settings.quizDirection,
+        typingDirection: validTypingDirs.includes(mergedSettings.typingDirection)
+          ? mergedSettings.typingDirection
+          : fallback.settings.typingDirection,
+        categoryFilter: validCategories.includes(mergedSettings.categoryFilter)
+          ? mergedSettings.categoryFilter
+          : fallback.settings.categoryFilter,
+        dailyGoal: safeDailyGoal,
+        quizLength: safeQuizLength,
         theme: themePref,
       },
       customDataset:

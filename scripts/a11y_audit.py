@@ -156,7 +156,7 @@ def main():
                     if t["sizeIssues"] or t["overflow"]:
                         extra_issues.append((f"{prefix}:quiz-initial", t))
 
-                # Quiz answered + tap a sentence word to audit word modal
+                # Quiz answered + verify quick tap does NOT open modal, keyboard 'd' and long press DO
                 page.locator('[role="group"][aria-label="Answer choices"] button').first.click()
                 page.wait_for_timeout(150)
                 run_axe(page, f"{prefix}:quiz-answered", violations, incomplete)
@@ -164,12 +164,39 @@ def main():
                 if first_word_btn.count() > 0:
                     first_word_btn.click()
                     page.wait_for_timeout(150)
+                    modal_after_tap = page.evaluate("() => Boolean(document.querySelector('#word-modal[open]'))")
+                    if modal_after_tap:
+                        extra_issues.append((f"{prefix}:word-modal", "unexpectedly opened on quick tap"))
+                        page.keyboard.press("Escape")
+                        page.wait_for_timeout(150)
+
+                    # Keyboard shortcut 'd' opens definition modal
+                    first_word_btn.focus()
+                    page.keyboard.press("d")
+                    page.wait_for_timeout(150)
                     modal_open = page.evaluate("() => Boolean(document.querySelector('#word-modal[open]'))")
                     if not modal_open:
-                        extra_issues.append((f"{prefix}:word-modal", "did not open on tap"))
+                        extra_issues.append((f"{prefix}:word-modal", "did not open on keyboard 'd'"))
                     run_axe(page, f"{prefix}:word-modal", violations, incomplete)
                     page.keyboard.press("Escape")
                     page.wait_for_timeout(150)
+
+                    # Press-and-hold (550ms) opens definition modal and suppresses trailing click
+                    box = first_word_btn.bounding_box()
+                    if box:
+                        cx = box["x"] + box["width"] / 2
+                        cy = box["y"] + box["height"] / 2
+                        page.mouse.move(cx, cy)
+                        page.mouse.down()
+                        page.wait_for_timeout(550)
+                        page.mouse.up()
+                        page.wait_for_timeout(150)
+                        modal_after_hold = page.evaluate("() => Boolean(document.querySelector('#word-modal[open]'))")
+                        if not modal_after_hold:
+                            extra_issues.append((f"{prefix}:word-modal", "did not open on 550ms long press"))
+                        else:
+                            page.keyboard.press("Escape")
+                            page.wait_for_timeout(150)
 
                 # Flashcards revealed
                 page.locator('nav[aria-label="Primary study modes"] button:has-text("Cards")').click()

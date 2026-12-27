@@ -82,6 +82,12 @@ export interface SelectedWordInfo {
 
 export function createShabdaApp() {
   const initial = loadStoredState();
+  let wordPressTimer: number | null = null;
+  let wordPressStart = { x: 0, y: 0 };
+  let suppressWordClickUntil = 0;
+  let activeWordEl: HTMLElement | null = null;
+  let playingWordTimer: number | null = null;
+  let playingWordEl: HTMLElement | null = null;
 
   return {
     // Metadata
@@ -184,6 +190,14 @@ export function createShabdaApp() {
       // Keyboard shortcuts for desktop / Bluetooth keyboards
       window.addEventListener('keydown', (event) => {
         this.handleGlobalKeydown(event);
+      });
+
+      // Cancel pending long-press timers if user scrolls, switches apps, or blurs window
+      const cancelPress = () => this.cancelWordPress();
+      window.addEventListener('scroll', cancelPress, { passive: true });
+      window.addEventListener('blur', cancelPress);
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) this.cancelWordPress();
       });
 
       // Fallback light-dismiss for browsers without <dialog closedby="any"> (Safari)
@@ -463,10 +477,9 @@ export function createShabdaApp() {
       });
     },
 
-    openWordModal(rawWord: string) {
+    resolveWordInfo(rawWord: string): SelectedWordInfo | null {
       const clean = normalizeDevanagari(rawWord);
-      if (!clean) return;
-      this.clearSpokenFeedback();
+      if (!clean) return null;
 
       const cleanNoNukta = normalizeDevanagari(rawWord, true);
       const coreMatch =
@@ -474,7 +487,7 @@ export function createShabdaApp() {
         this.words.find((w) => normalizeDevanagari(w.devanagari, true) === cleanNoNukta);
 
       if (coreMatch) {
-        this.selectedWord = {
+        return {
           word: coreMatch.devanagari,
           transliteration: coreMatch.transliteration,
           english: coreMatch.english,
@@ -483,42 +496,152 @@ export function createShabdaApp() {
           audioUrl: this.customDataset ? null : `./audio/words/${coreMatch.id}.mp3`,
           coreWordId: coreMatch.id,
         };
-      } else {
-        const direct = SENTENCE_GLOSSARY[clean];
-        const entry =
-          direct ??
-          Object.entries(SENTENCE_GLOSSARY).find(
-            ([key]) => normalizeDevanagari(key, true) === cleanNoNukta,
-          )?.[1];
-
-        this.selectedWord = entry
-          ? {
-              word: clean,
-              transliteration: entry.tr,
-              english: entry.en,
-              partOfSpeech: entry.pos ?? '',
-              note: entry.note ?? '',
-              audioUrl: entry.audioId ? `./audio/glossary/${entry.audioId}.mp3` : null,
-              coreWordId: null,
-            }
-          : {
-              word: clean,
-              transliteration: '',
-              english: 'Definition not in offline glossary yet.',
-              partOfSpeech: '',
-              note: 'You can still listen to its pronunciation below.',
-              audioUrl: null,
-              coreWordId: null,
-            };
       }
+
+      const direct = Object.hasOwn(SENTENCE_GLOSSARY, clean) ? SENTENCE_GLOSSARY[clean] : undefined;
+      const entry =
+        direct ??
+        Object.entries(SENTENCE_GLOSSARY).find(
+          ([key]) => normalizeDevanagari(key, true) === cleanNoNukta,
+        )?.[1];
+
+      if (entry) {
+        return {
+          word: clean,
+          transliteration: entry.tr,
+          english: entry.en,
+          partOfSpeech: entry.pos ?? '',
+          note: entry.note ?? '',
+          audioUrl: entry.audioId ? `./audio/glossary/${entry.audioId}.mp3` : null,
+          coreWordId: null,
+        };
+      }
+
+      return {
+        word: clean,
+        transliteration: '',
+        english: 'Definition not in offline glossary yet.',
+        partOfSpeech: '',
+        note: 'You can still listen to its pronunciation below.',
+        audioUrl: null,
+        coreWordId: null,
+      };
+    },
+
+    speakSentenceWord(rawWord: string, el?: EventTarget | null) {
+      const item = this.resolveWordInfo(rawWord);
+      if (!item) return;
+      this.audioError = '';
+      if (playingWordTimer !== null) {
+        window.clearTimeout(playingWordTimer);
+        playingWordTimer = null;
+      }
+      if (playingWordEl) {
+        delete playingWordEl.dataset.playing;
+        playingWordEl = null;
+      }
+      if (el instanceof HTMLElement && el.isConnected) {
+        el.dataset.playing = 'true';
+        playingWordEl = el;
+        playingWordTimer = window.setTimeout(() => {
+          if (playingWordEl) {
+            delete playingWordEl.dataset.playing;
+            playingWordEl = null;
+          }
+          playingWordTimer = null;
+        }, 550);
+      }
+      const onError = (msg: string) => {
+        this.audioError = msg;
+        this.announce(msg);
+      };
+      if (item.audioUrl) {
+        playAudioFile(item.audioUrl, 1, item.word, onError);
+      } else {
+        speakHindiTts(item.word, 0.88, onError);
+      }
+    },
+
+    startWordPress(event: PointerEvent, rawWord: string) {
+      if (!event.isPrimary) return;
+      if (event.pointerType === 'mouse' && event.button !== 0) return;
+      suppressWordClickUntil = 0;
+      this.cancelWordPress();
+      wordPressStart = { x: event.clientX, y: event.clientY };
+      const targetEl = event.currentTarget instanceof HTMLElement ? event.currentTarget : null;
+      if (targetEl) {
+        activeWordEl = targetEl;
+        activeWordEl.dataset.holding = 'true';
+      }
+      wordPressTimer = window.setTimeout(() => {
+        wordPressTimer = null;
+        if (activeWordEl) {
+          delete activeWordEl.dataset.holding;
+          activeWordEl = null;
+        }
+        if (targetEl && !targetEl.isConnected) return;
+        suppressWordClickUntil = Date.now() + 1000;
+        navigator.vibrate?.(18);
+        this.openWordModal(rawWord);
+      }, 450);
+    },
+
+    moveWordPress(event: PointerEvent) {
+      if (wordPressTimer === null || !event.isPrimary) return;
+      if (Math.hypot(event.clientX - wordPressStart.x, event.clientY - wordPressStart.y) > 10) {
+        this.cancelWordPress();
+      }
+    },
+
+    cancelWordPress() {
+      if (wordPressTimer !== null) {
+        window.clearTimeout(wordPressTimer);
+        wordPressTimer = null;
+      }
+      if (activeWordEl) {
+        delete activeWordEl.dataset.holding;
+        activeWordEl = null;
+      }
+    },
+
+    handleWordClick(event: MouseEvent, rawWord: string) {
+      this.cancelWordPress();
+      if (suppressWordClickUntil > Date.now()) {
+        suppressWordClickUntil = 0;
+        return;
+      }
+      this.speakSentenceWord(rawWord, event.currentTarget);
+    },
+
+    handleWordContextMenu(event: MouseEvent, rawWord: string) {
+      event.preventDefault();
+      this.cancelWordPress();
+      suppressWordClickUntil = Date.now() + 400;
+      const dlg = document.getElementById('word-modal');
+      if (dlg instanceof HTMLDialogElement && dlg.open) return;
+      this.openWordModal(rawWord);
+    },
+
+    handleWordKeydown(event: KeyboardEvent, rawWord: string) {
+      const key = event.key.toLowerCase();
+      if (key === 'd' || key === 'i' || (event.key === 'Enter' && (event.altKey || event.shiftKey))) {
+        event.preventDefault();
+        this.cancelWordPress();
+        this.openWordModal(rawWord);
+      }
+    },
+
+    openWordModal(rawWord: string) {
+      const info = this.resolveWordInfo(rawWord);
+      if (!info) return;
+      this.clearSpokenFeedback();
+      this.selectedWord = info;
 
       const dlg = document.getElementById('word-modal');
       if (dlg instanceof HTMLDialogElement && !dlg.open) {
         dlg.showModal();
       }
-      if (this.selectedWord) {
-        this.announce(`${this.selectedWord.word}: ${this.selectedWord.english}`);
-      }
+      this.announce(`${info.word}: ${info.english}`);
     },
 
     speakSelectedWord(rate = 1) {
@@ -537,6 +660,15 @@ export function createShabdaApp() {
     },
 
     clearSpokenFeedback() {
+      this.cancelWordPress();
+      if (playingWordTimer !== null) {
+        window.clearTimeout(playingWordTimer);
+        playingWordTimer = null;
+      }
+      if (playingWordEl) {
+        delete playingWordEl.dataset.playing;
+        playingWordEl = null;
+      }
       stopListening();
       this.isListening = false;
       this.listeningTargetKey = '';
@@ -994,6 +1126,7 @@ export function createShabdaApp() {
 
     // Dialog helpers
     openDialog(id: string) {
+      this.cancelWordPress();
       const el = document.getElementById(id);
       if (el instanceof HTMLDialogElement && !el.open) {
         this.importMessage = '';
@@ -1003,6 +1136,7 @@ export function createShabdaApp() {
     },
 
     closeDialog(id: string) {
+      this.cancelWordPress();
       const el = document.getElementById(id);
       if (el instanceof HTMLDialogElement && el.open) {
         el.close();
@@ -1014,6 +1148,12 @@ export function createShabdaApp() {
       const input = event.target;
       if (!(input instanceof HTMLInputElement) || !input.files?.[0]) return;
       const file = input.files[0];
+      if (file.size > 2 * 1024 * 1024) {
+        this.importIsError = true;
+        this.importMessage = 'That file is too large (maximum 2 MB for custom vocabulary JSON).';
+        input.value = '';
+        return;
+      }
       try {
         const text = await file.text();
         const parsed = JSON.parse(text) as unknown;
